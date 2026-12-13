@@ -78,6 +78,9 @@ test('footer stays visible after moving between pages (regression)', async ({ pa
   await page.goto('/services');
   await page.locator('a[href="/"]').filter({ hasText: 'Home' }).first().evaluate(a => (a as HTMLAnchorElement).click());
   await expect(page).toHaveURL(/\/$/);
+  // The 3D page transition swaps pages after the old one has swung away: wait for it to finish.
+  await expect(page.locator('.hero h1')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/is-page-transitioning/);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(1500);
   await expect(page.locator('.footer-main > div').first()).toHaveCSS('opacity', '1');

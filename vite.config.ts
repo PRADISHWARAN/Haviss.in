@@ -1,3 +1,4 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-export default defineConfig({ plugins: [react()], build: { sourcemap: false, rollupOptions: { output: { manualChunks: { 'react-vendor': ['react','react-dom','react-router-dom'], 'supabase': ['@supabase/supabase-js'] } } } } });
+export default defineConfig({ plugins: [react()], build: { sourcemap: false, // The 3D hero (three.js) is one lazy chunk of ~620 kB, loaded after the page is interactive.
+  chunkSizeWarningLimit: 700, rollupOptions: { output: { manualChunks: { 'react-vendor': ['react','react-dom','react-router-dom'], 'supabase': ['@supabase/supabase-js'] } } } } });

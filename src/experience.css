@@ -1,0 +1,218 @@
+/*
+ * 3D experience layer — loaded after motion.css.
+ * Works with src/lib/experience.ts (tilt, launch, cursor, smooth scroll), components/PageTransition.tsx
+ * and components/Hero3D.tsx. Without JavaScript, WebGL or motion the site keeps its flat design.
+ */
+
+/* ---------- Fixes ---------- */
+/* The reading-progress line under the header crossed the open Services menu: removed. */
+.scroll-progress{display:none}
+.nav-dropdown{z-index:5}
+
+/* ---------- Smooth scrolling (Lenis) ---------- */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+
+/* ---------- 3D page transitions ---------- */
+.page-3d{overflow-x:clip;transform-origin:50% var(--page-origin-y,40vh)}
+html.is-page-transitioning #main{perspective:1700px;perspective-origin:50% var(--page-origin-y,40vh);overflow-x:clip}
+html.is-page-transitioning .page-3d{will-change:transform,opacity}
+
+/* Laser line that scans the screen while one page hands over to the next. */
+.route-scan{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}
+.route-scan:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f15637 16%,#ffd7cc 50%,#f15637 84%,transparent);box-shadow:0 0 16px 2px #f15637aa,0 0 70px 12px #f156372b;animation:route-scan-line 1.05s cubic-bezier(.65,0,.35,1) both}
+.route-scan:after{content:'';position:absolute;left:0;right:0;top:0;height:38vh;background-image:linear-gradient(180deg,transparent,#f1563708 60%,#f1563714),repeating-linear-gradient(90deg,#f1563709 0 1px,transparent 1px 72px);animation:route-scan-band 1.05s cubic-bezier(.65,0,.35,1) both}
+@keyframes route-scan-line{0%{transform:translateY(-4vh);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(104vh);opacity:0}}
+@keyframes route-scan-band{0%{transform:translateY(-42vh);opacity:0}12%{opacity:1}88%{opacity:.8}100%{transform:translateY(66vh);opacity:0}}
+
+/* An opened card presses in, then lifts toward the viewer as its page tilts away. */
+[data-launch]{position:relative;z-index:8;animation:card-launch .55s cubic-bezier(.55,0,.2,1) both}
+@keyframes card-launch{0%{transform:perspective(900px) translateZ(0)}30%{transform:perspective(900px) translateZ(-26px)}100%{transform:perspective(900px) translateZ(150px);box-shadow:0 50px 90px -30px #0b17308c}}
+
+/* ---------- Seamless hand-over from prerendered HTML ----------
+ * React rebuilds the prerendered DOM; --boot-elapsed (set in main.tsx) continues the entrance
+ * animations from where they already are instead of replaying them. */
+@keyframes rise-3d{from{opacity:0;transform:perspective(900px) translate3d(0,46px,-120px) rotateX(32deg)}to{opacity:1;transform:none}}
+.hero-photo,.inner-hero-photo{animation-delay:calc(0ms - var(--boot-elapsed,0ms))}
+.hero-content>*{animation-name:rise-3d;transform-origin:50% 100%}
+.hero-content>:nth-child(1){animation-delay:calc(100ms - var(--boot-elapsed,0ms))}
+.hero-content>:nth-child(2){animation-delay:calc(220ms - var(--boot-elapsed,0ms))}
+.hero-content>:nth-child(3){animation-delay:calc(380ms - var(--boot-elapsed,0ms))}
+.hero-content>:nth-child(4){animation-delay:calc(500ms - var(--boot-elapsed,0ms))}
+.hero-content>:nth-child(5){animation-delay:calc(620ms - var(--boot-elapsed,0ms))}
+.hero-coordinate{animation-delay:calc(900ms - var(--boot-elapsed,0ms))}
+.hero-bottom{animation-delay:calc(1000ms - var(--boot-elapsed,0ms))}
+.inner-hero .container>*,.page-hero .container>*{animation-name:rise-3d;transform-origin:50% 100%;animation-delay:calc(0ms - var(--boot-elapsed,0ms))}
+.inner-hero .container>:nth-child(2),.page-hero .container>:nth-child(2){animation-delay:calc(80ms - var(--boot-elapsed,0ms))}
+.inner-hero .container>:nth-child(3),.page-hero .container>:nth-child(3){animation-delay:calc(160ms - var(--boot-elapsed,0ms))}
+.inner-hero .container>:nth-child(4),.page-hero .container>:nth-child(4){animation-delay:calc(240ms - var(--boot-elapsed,0ms))}
+.inner-hero .container>:nth-child(n+5),.page-hero .container>:nth-child(n+5){animation-delay:calc(320ms - var(--boot-elapsed,0ms))}
+
+/* ---------- Home hero: live 3D machine ---------- */
+.hero-shade,.hero-grid,.hero-coordinate{pointer-events:none}
+.hero-photo{transition:opacity 1.6s var(--ease-out)}
+.hero-3d{position:absolute;inset:0;z-index:-3;opacity:0;pointer-events:none;transition:opacity 1.4s var(--ease-out)}
+.hero-3d.is-ready{opacity:1}
+.hero-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}
+.hero:has(.hero-3d.is-ready){background:radial-gradient(70% 85% at 74% 58%,#1a2c4e 0%,#0e1b32 40%,#081223 76%,#060c18 100%)}
+.hero:has(.hero-3d.is-ready) .hero-photo{opacity:0}
+.hero:has(.hero-3d.is-ready) .hero-coordinate{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.hero:has(.hero-3d.is-ready) .hero-grid:after{display:none}
+@media (hover:hover) and (pointer:fine){
+ .hero-3d.is-ready{pointer-events:auto}
+ .hero-3d.is-ready .hero-3d-canvas{cursor:grab}
+ .hero-3d.is-ready .hero-3d-canvas:active{cursor:grabbing}
+ .hero:has(.hero-3d.is-ready) .hero-content{pointer-events:none}
+ .hero:has(.hero-3d.is-ready) .hero-content>*{pointer-events:auto}
+}
+.hero-hud{position:absolute;right:max(4%,calc((100% - 1280px)/2));bottom:92px;width:244px;padding:12px 15px 10px;border:1px solid #ffffff1c;background:linear-gradient(160deg,#122241d1,#0a1528a8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#cfd9e8;font:500 9px/1.5 var(--font-body);letter-spacing:1.4px;opacity:0;transform:translateY(14px);transition:opacity .9s .6s,transform .9s .6s var(--ease-out);pointer-events:none;box-shadow:0 24px 60px -20px #000c}
+.hero-hud:before{content:'';position:absolute;left:-1px;top:-1px;width:22px;height:22px;border-left:2px solid #f15637;border-top:2px solid #f15637}
+.hero-hud:after{content:'';position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-right:2px solid #f15637;border-bottom:2px solid #f15637}
+.hero-3d.is-ready .hero-hud{opacity:1;transform:none}
+.hud-title{display:flex;align-items:center;gap:8px;color:#f6c0b2;font-size:8.5px;font-weight:600;letter-spacing:2px;margin-bottom:9px}
+.hud-dot{width:6px;height:6px;border-radius:50%;background:#f15637;box-shadow:0 0 10px #f15637;animation:pulse-ring 2s infinite}
+.hud-axes>div{display:grid;grid-template-columns:18px 1fr auto;align-items:baseline;gap:8px;padding:3px 0;border-top:1px solid #ffffff12}
+.hud-axes span{color:#f48c75;font-weight:700;font-size:10px}
+.hud-axes b{font:600 14px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;letter-spacing:.4px;text-align:right;white-space:pre}
+.hud-axes i{font-style:normal;color:#7f90aa;font-size:8px}
+.hud-status{margin-top:6px;padding-top:7px;border-top:1px solid #ffffff1f;color:#a9b8cd;font-size:8px;letter-spacing:.8px;min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-3d-hint{position:absolute;right:max(4%,calc((100% - 1280px)/2));top:34px;display:flex;align-items:center;gap:10px;color:#d6dfec;font:600 8.5px/1 var(--font-body);letter-spacing:2.2px;pointer-events:none;animation:fade-in 1s 1.4s both}
+.hero-3d-hint span{position:relative;width:26px;height:26px;border:1.5px solid #ffffff4d;border-radius:50%}
+.hero-3d-hint span:after{content:'';position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#f15637;box-shadow:0 0 8px #f15637;transform-origin:3.5px 16px;animation:slow-spin 2.6s linear infinite}
+@media(max-width:1280px){.hero-hud{bottom:84px;width:224px}.hud-axes b{font-size:13px}}
+/* Narrow screens: the machine gets its own stage under the buttons instead of standing behind the copy.
+   The space is reserved in CSS, so nothing moves when the scene arrives; without WebGL it shows the photo. */
+@media (max-width:760px),(max-width:1080px) and (orientation:portrait){
+ .hero{--hero-stage:min(80vw,360px)}
+ .hero-content{padding-bottom:calc(var(--hero-stage) + 96px)}
+ .hero-3d{top:auto;height:calc(var(--hero-stage) + 140px)}
+ .hero-hud,.hero-3d-hint{display:none}
+ .hero-shade{background:linear-gradient(180deg,#071120f0 0%,#071120d1 calc(100% - var(--hero-stage) - 150px),#07112066 calc(100% - var(--hero-stage) - 20px),#07112059 calc(100% - 110px),#071120e6 100%)}
+ .hero:has(.hero-3d.is-ready){background:radial-gradient(110% calc(var(--hero-stage) * .75) at 50% calc(100% - var(--hero-stage) * .5 - 70px),#1c3054 0%,#0d1a30 58%,#060c18 100%)}
+ .hero:has(.hero-3d.is-ready) .hero-shade{background:linear-gradient(180deg,#071120e6 0%,#071120b8 calc(100% - var(--hero-stage) - 150px),#07112000 calc(100% - var(--hero-stage) - 30px),#07112000 calc(100% - 100px),#071120cc 100%)}
+}
+
+/* ---------- Inner-page heroes: 3D measuring cube ---------- */
+.hero-gizmo{position:absolute;right:max(6%,calc((100% - 1280px)/2 + 30px));top:50%;width:200px;height:200px;margin-top:-70px;perspective:850px;pointer-events:none;animation:fade-in 1.4s .3s both}
+.gizmo-stage{position:absolute;inset:0;transform-style:preserve-3d;animation:gizmo-spin 26s linear infinite}
+@keyframes gizmo-spin{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.gizmo-face{position:absolute;left:40px;top:40px;width:120px;height:120px;border:1px solid #f156375c;background:linear-gradient(135deg,#f156370f,#ffffff05 60%);box-shadow:inset 0 0 26px #f156370d}
+.gizmo-front{transform:translateZ(60px)}
+.gizmo-back{transform:rotateY(180deg) translateZ(60px)}
+.gizmo-right{transform:rotateY(90deg) translateZ(60px)}
+.gizmo-left{transform:rotateY(-90deg) translateZ(60px)}
+.gizmo-top{transform:rotateX(90deg) translateZ(60px)}
+.gizmo-bottom{transform:rotateX(-90deg) translateZ(60px);background:repeating-linear-gradient(0deg,#f156371f 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#f156371f 0 1px,transparent 1px 20px)}
+.gizmo-scan{position:absolute;left:40px;top:40px;width:120px;height:120px;border:1px solid #ff8a6e;background:#f156371f;box-shadow:0 0 18px #f1563755;animation:gizmo-scan 4.2s ease-in-out infinite}
+@keyframes gizmo-scan{0%,100%{transform:rotateX(90deg) translateZ(-58px)}50%{transform:rotateX(90deg) translateZ(58px)}}
+.gizmo-axis{position:absolute;left:40px;top:160px;width:150px;height:2px;transform-origin:0 50%}
+.gizmo-axis b{position:absolute;right:-16px;top:-7px;font:700 11px/1 ui-monospace,Consolas,monospace;color:#f5a08c}
+.gizmo-x{background:linear-gradient(90deg,#f15637,#f1563700);transform:translateZ(-60px)}
+.gizmo-y{background:linear-gradient(90deg,#ffffffb3,#ffffff00);transform:translateZ(-60px) rotateZ(-90deg)}
+.gizmo-z{background:linear-gradient(90deg,#9ec2ffcc,#9ec2ff00);transform:translateZ(-60px) rotateY(-90deg)}
+.gizmo-y b{transform:rotate(90deg)}
+.gizmo-probe{position:absolute;left:95px;top:95px;width:10px;height:10px;border-radius:50%;background:#ff4f6a;box-shadow:0 0 14px #ff4f6a,0 0 0 4px #ff4f6a22;animation:gizmo-probe 7s ease-in-out infinite}
+@keyframes gizmo-probe{0%,100%{transform:translate3d(0,0,52px)}25%{transform:translate3d(52px,-20px,10px)}50%{transform:translate3d(10px,-52px,-30px)}75%{transform:translate3d(-52px,16px,20px)}}
+.hero-axis{display:none}
+@media(max-width:1180px){.hero-gizmo{transform:scale(.8);right:3%}}
+@media(max-width:900px){.hero-gizmo{display:none}}
+
+/* ---------- Menus open in 3D ---------- */
+@keyframes menu-unfold{from{opacity:0;transform:perspective(900px) rotateX(-72deg) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes menu-item{from{opacity:0;transform:perspective(700px) translate3d(0,-10px,-50px) rotateX(-45deg)}to{opacity:1;transform:none}}
+.nav-dropdown{transform-origin:50% 0;animation:menu-unfold .5s var(--ease-out) both}
+.nav-dropdown>a{animation:menu-item .45s var(--ease-out) both}
+.nav-dropdown>a:nth-child(2){animation-delay:.03s}.nav-dropdown>a:nth-child(3){animation-delay:.06s}.nav-dropdown>a:nth-child(4){animation-delay:.09s}
+.nav-dropdown>a:nth-child(5){animation-delay:.12s}.nav-dropdown>a:nth-child(6){animation-delay:.15s}.nav-dropdown>a:nth-child(7){animation-delay:.18s}.nav-dropdown>a:nth-child(8){animation-delay:.21s}
+@media(max-width:1080px){
+ .main-nav.nav-open{transform-origin:50% 0;animation:menu-unfold .5s var(--ease-out) both}
+ .main-nav.nav-open>*{animation:menu-item .45s var(--ease-out) both}
+ .main-nav.nav-open>:nth-child(2){animation-delay:.04s}.main-nav.nav-open>:nth-child(3){animation-delay:.08s}.main-nav.nav-open>:nth-child(4){animation-delay:.12s}
+ .main-nav.nav-open>:nth-child(5){animation-delay:.16s}.main-nav.nav-open>:nth-child(6){animation-delay:.2s}.main-nav.nav-open>:nth-child(7){animation-delay:.24s}.main-nav.nav-open>:nth-child(8){animation-delay:.28s}
+}
+@keyframes faq-open{from{opacity:0;transform:perspective(800px) rotateX(-55deg)}to{opacity:1;transform:none}}
+.faq-list details[open]>*:not(summary){transform-origin:50% 0;animation:faq-open .5s var(--ease-out) both}
+
+/* ---------- Scroll reveals rise out of depth ---------- */
+[data-reveal="pending"]{opacity:0;transform:perspective(1200px) translate3d(0,64px,-110px) rotateX(16deg)}
+[data-reveal="pending"],[data-reveal="in"]{transform-origin:50% 100%}
+[data-reveal="in"]{transition:opacity .9s var(--ease-out) var(--reveal-delay,0ms),transform 1.15s var(--ease-out) var(--reveal-delay,0ms)}
+.photo-gallery figure[data-reveal="pending"],.retrofit-image[data-reveal="pending"],.inner-editorial-image[data-reveal="pending"],
+.home-split>[data-reveal="pending"]:first-child,.training-split>[data-reveal="pending"]:first-child,.inner-split>[data-reveal="pending"]:first-child{transform:perspective(1200px) translate3d(-50px,0,-150px) rotateY(18deg)}
+.photo-gallery figure:is([data-reveal="pending"],[data-reveal="in"]),.retrofit-image:is([data-reveal="pending"],[data-reveal="in"]),.inner-editorial-image:is([data-reveal="pending"],[data-reveal="in"]),
+:is(.home-split,.training-split,.inner-split)>:is([data-reveal="pending"],[data-reveal="in"]):first-child{transform-origin:0 50%}
+.home-split>[data-reveal="pending"]:last-child,.training-split>[data-reveal="pending"]:last-child,.inner-split>[data-reveal="pending"]:last-child{transform:perspective(1200px) translate3d(50px,0,-150px) rotateY(-14deg)}
+:is(.home-split,.training-split,.inner-split)>:is([data-reveal="pending"],[data-reveal="in"]):last-child{transform-origin:100% 50%}
+
+/* ---------- Cards tilt in 3D (fine pointers; set up by src/lib/experience.ts) ---------- */
+@media (hover:hover) and (pointer:fine){
+ .tilt-pos{position:relative}
+ .tilt-ready{transition:transform .7s var(--ease-out),box-shadow .6s var(--ease-out),background-color .3s,border-color .3s,color .3s}
+ .is-tilting:not(#tilt){z-index:3;transform:perspective(1000px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translate3d(0,-6px,0);transition:transform .14s ease-out,box-shadow .3s ease-out,background-color .3s,border-color .3s,color .3s;box-shadow:calc(var(--tilt-yn,0) * -2.4px) calc(var(--tilt-xn,0) * 2.4px + 28px) 52px -20px #0b173057}
+ /* Light glare that follows the pointer across the card. */
+ .tilt-ready:not(.brand-chips a):not(.button)::after,.brand-chips a.tilt-ready::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--glare-x,50%) var(--glare-y,50%),#ffffff5c,#ffffff14 28%,transparent 56%);mix-blend-mode:overlay;opacity:0;transition:opacity .5s}
+ .is-tilting:not(.brand-chips a):not(.button)::after,.brand-chips a.is-tilting::before{opacity:1}
+ /* Depth: icons float above the tilted card. */
+ .why-item.is-tilting,.industry-grid>a.is-tilting,.value-item.is-tilting{transform-style:preserve-3d}
+ .why-item>svg,.industry-top,.value-icon{transition:transform .5s var(--ease-out)}
+ .why-item.is-tilting>svg{transform:translateZ(36px) translateY(-4px) rotate(-6deg)}
+ .industry-grid>a.is-tilting .industry-top,.value-item.is-tilting .value-icon{transform:translateZ(32px)}
+ /* Buttons: a magnetic pull toward the pointer. */
+ .button.tilt-ready{transition:transform .55s var(--ease-out),box-shadow .45s,background-color .25s,color .25s,border-color .25s}
+ .button.is-tilting:not(#tilt){transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0) perspective(520px) rotateX(calc(var(--tilt-x,0deg) * .6)) rotateY(calc(var(--tilt-y,0deg) * .6));box-shadow:calc(var(--tilt-yn,0) * -1px) calc(var(--tilt-xn,0) * 1px + 14px) 28px -12px #0b173080;transition:transform .16s ease-out,box-shadow .3s,background-color .25s,color .25s,border-color .25s}
+}
+
+/* ---------- Probe cursor (fine pointers) ---------- */
+.probe-cursor{position:fixed;left:0;top:0;z-index:210;pointer-events:none;opacity:0;transition:opacity .3s}
+.probe-cursor.is-visible{opacity:1}
+.probe-cursor.is-visible[data-state="text"]{opacity:0}
+.probe-cursor>i,.probe-cursor>b{position:fixed;left:0;top:0;will-change:transform}
+.probe-cursor>b{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f15637;box-shadow:0 0 0 2px #ffffffa6;transition:opacity .2s}
+.probe-cursor[data-state="view"]>b,.probe-cursor[data-state="drag"]>b{opacity:0}
+.probe-cursor>i{width:38px;height:38px;margin:-19px 0 0 -19px;display:grid;place-items:center;font-style:normal}
+.probe-cursor>i:before{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid #f156378c;transition:transform .35s var(--ease-out),background-color .3s,border-color .3s}
+.probe-cursor>i:after{content:'';position:absolute;inset:-8px;background:linear-gradient(#f15637,#f15637) 50% 0/1.5px 7px no-repeat,linear-gradient(#f15637,#f15637) 50% 100%/1.5px 7px no-repeat,linear-gradient(#f15637,#f15637) 0 50%/7px 1.5px no-repeat,linear-gradient(#f15637,#f15637) 100% 50%/7px 1.5px no-repeat;opacity:.75;transition:transform .4s var(--ease-out),opacity .3s}
+.probe-cursor>i>span{position:relative;font:700 8px/1 var(--font-body);letter-spacing:1.6px;color:#fff;opacity:0;transition:opacity .2s}
+.probe-cursor[data-state="link"]>i:before{transform:scale(1.35);background:#f156371a;border-color:#f15637}
+.probe-cursor[data-state="link"]>i:after{transform:rotate(45deg) scale(1.08)}
+.probe-cursor[data-state="view"]>i:before,.probe-cursor[data-state="drag"]>i:before{transform:scale(1.95);background:#0b1730e6;border-color:#f15637e6}
+.probe-cursor[data-state="view"]>i:after,.probe-cursor[data-state="drag"]>i:after{opacity:0}
+.probe-cursor[data-state="view"]>i>span,.probe-cursor[data-state="drag"]>i>span{opacity:1}
+.probe-cursor.is-down>i:before{transform:scale(.72)}
+.probe-ripple{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #f15637;pointer-events:none;z-index:209;animation:probe-ripple .65s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes probe-ripple{from{transform:scale(.6);opacity:1}to{transform:scale(4.2);opacity:0}}
+
+/* ---------- Perspective grid floors: looking into depth ----------
+ * A grid plane hinged on the bottom edge of dark sections, tilted away from the viewer and running
+ * toward them one cell per loop, so the loop is seamless. Compositor-only (transform). */
+@keyframes floor-run{from{transform:perspective(560px) rotateX(55deg) translateY(0)}to{transform:perspective(560px) rotateX(55deg) translateY(72px)}}
+.footer,.industry-section{position:relative;isolation:isolate;overflow:hidden}
+.final-cta,.inner-cta{isolation:isolate}
+.footer{--floor:#f1563733}
+.final-cta{--floor:#ffffff38}
+.industry-section{--floor:#9ec2ff2e}
+.inner-cta{--floor:#f1563752}
+.footer:before,.final-cta:before,.industry-section:before,.inner-cta:after{content:'';position:absolute;left:-40%;right:-40%;bottom:0;height:100%;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--floor) 1px,transparent 1px),linear-gradient(90deg,var(--floor) 1px,transparent 1px);background-size:72px 72px;transform:perspective(560px) rotateX(55deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000,#0009 32%,transparent 74%);mask-image:linear-gradient(to top,#000,#0009 32%,transparent 74%);animation:floor-run 4.5s linear infinite}
+.industry-section:before{height:70%}
+.footer:after{content:'';position:absolute;left:50%;bottom:-180px;width:min(1100px,120%);height:340px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#f156373d,transparent)}
+.final-cta:after{color:#ffffff0f;animation:plus-3d 26s linear infinite}
+@keyframes plus-3d{from{transform:perspective(900px) rotateX(14deg) rotateY(0deg)}to{transform:perspective(900px) rotateX(14deg) rotateY(360deg)}}
+.cta-inner{position:relative;z-index:1}
+
+/* ---------- Photos tilt with scroll: looking through a window into depth ---------- */
+@supports (animation-timeline: view()){
+ @media (prefers-reduced-motion: no-preference){
+  .home-split-image,.training-image,.retrofit-image,.equipment-photo,.inner-editorial-image{perspective:1100px}
+  .home-split-image>img,.training-image>img,.retrofit-image>img,.equipment-photo>img,.inner-editorial-image img{animation:depth-scroll linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes depth-scroll{from{rotate:x 8deg;scale:1.14;translate:0 -3% 0}to{rotate:x -8deg;scale:1.14;translate:0 3% 0}}
+ }
+}
+
+/* ---------- Reduced motion: flat and still ---------- */
+@media (prefers-reduced-motion: reduce){
+ .route-scan,.probe-cursor,.probe-ripple,.hero-3d,.hero-gizmo{display:none!important}
+ [data-launch]{animation:none!important}
+ .footer:before,.final-cta:before,.industry-section:before,.inner-cta:after{animation:none!important}
+}

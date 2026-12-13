@@ -6,7 +6,7 @@ import {loadEnv} from 'vite';
 // Only values rendered into public markup are needed by the server renderer.
 const viteEnv=loadEnv('production',process.cwd(),'VITE_');
 const renderEnv={VITE_CONTACT_EMAIL:viteEnv.VITE_CONTACT_EMAIL||'',VITE_SITE_URL:viteEnv.VITE_SITE_URL||'',VITE_ENABLE_WHATSAPP:viteEnv.VITE_ENABLE_WHATSAPP||''};
-await build({entryPoints:['src/entry-server.tsx'],bundle:true,platform:'node',format:'esm',outfile:'node_modules/.cache/haviss-prerender.mjs',packages:'external',loader:{'.css':'empty'},jsx:'automatic',define:{'import.meta.env':JSON.stringify(renderEnv)}});
+await build({entryPoints:['src/entry-server.tsx'],bundle:true,platform:'node',format:'esm',outfile:'node_modules/.cache/haviss-prerender.mjs',packages:'external',external:['../scene3d/*'],loader:{'.css':'empty'},jsx:'automatic',define:{'import.meta.env':JSON.stringify(renderEnv)}});
 const {render,publicRoutes,getSeo,resolveSiteOrigin}=await import(pathToFileURL(resolve('node_modules/.cache/haviss-prerender.mjs')).href);
 const template=await readFile('dist/index.html','utf8');
 const escape=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
