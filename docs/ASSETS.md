@@ -2,7 +2,7 @@
 
 ## Haviss company images (`/images/haviss/`)
 
-Supplied by Haviss in November 2026: nine WhatsApp photographs of Haviss modular fixtures holding automotive panels, and images extracted from the company brochures (`Haviss 3D Metrology Scope Rev1.pdf`, `Haviss cmm-fixture.pdf`) — the inspection-centre CMM, calibration check and positioning plot, retrofit hardware, CMM Manager and Metrolog XG screenshots, training and fixture-kit images. Converted to WebP; the inspection-centre photo was cropped to remove the brochure text overlay. Confirm with the company that people visible in the fixture photos are happy to appear on the website.
+Supplied by Haviss in November 2026: nine WhatsApp photographs of Haviss modular fixtures holding automotive panels, and images extracted from the company brochures (`Haviss 3D Metrology Scope Rev1.pdf`, `Haviss cmm-fixture.pdf`) — the inspection-centre CMM, calibration check and positioning plot, retrofit hardware, CMM Manager and Metrolog X4 screenshots, training and fixture-kit images. Converted to WebP; the inspection-centre photo was cropped to remove the brochure text overlay. Confirm with the company that people visible in the fixture photos are happy to appear on the website.
 
 ## Third-party illustrative images
 

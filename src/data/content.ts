@@ -10,9 +10,11 @@ export const company = {
   location: 'Chennai, Tamil Nadu, India',
   registeredOffice: '#1A, 1st Floor, IJ Puram, Manali New Town, Ponneri High Road, Chennai, Tamil Nadu 600103, India.',
   works: 'No. 144, Kamarajar Street, TMP Nagar, Padi, Chennai, Tamil Nadu 600050, India.',
+  branch: 'No. 12 & 13, MKB Nagar, Thirumudivakkam (opposite Women’s Industrial Estate), Chennai, Tamil Nadu 600044, India.',
   domain: 'haviss.in',
   mapsOffice: 'https://www.google.com/maps/search/?api=1&query=IJ+Puram+Manali+New+Town+Chennai+600103',
   mapsWorks: 'https://www.google.com/maps/search/?api=1&query=No+144+Kamarajar+Street+TMP+Nagar+Padi+Chennai+600050',
+  mapsBranch: 'https://www.google.com/maps/search/?api=1&query=MKB+Nagar+Thirumudivakkam+Chennai+600044',
 };
 
 /** Haviss's own CMM inspection centre, as stated in the company brochure. */
@@ -65,8 +67,8 @@ export const services: Service[] = [
   },
   {
     slug: 'cmm-software-upgrade', number: '02', title: 'CMM Software Upgrade', shortTitle: 'Software Upgrade', keyword: 'CMM Software Upgrade',
-    eyebrow: 'CMM MANAGER · METROLOG XG', headline: 'Upgrade to modern, CAD-based CMM software.',
-    summary: 'Upgrade manual and DCC CMMs to CMM Manager or Metrolog XG for full CAD capability, easier programming and better reports.',
+    eyebrow: 'CMM MANAGER (QX METROLOGY) · METROLOG X4', headline: 'Upgrade to modern, CAD-based CMM software.',
+    summary: 'Upgrade manual and DCC CMMs to CMM Manager (QX Metrology) or Metrolog X4 for full CAD capability, easier programming and better reports.',
     overview: 'CAD integration and software usability have become major priorities as CMM productivity demands increase. Haviss upgrades existing manual and DCC CMMs to modern PC-based metrology software. Where the existing controller is compatible, the upgrade can retain it — minimising expense while providing a seamless path to state-of-the-art software with full CAD capability.',
     image: '/images/haviss/software-cmm-manager.webp', imageAlt: 'CMM Manager software measuring a CAD model with live X, Y and Z readout',
     benefits: ['Full CAD import, alignment and CAD-teach programming', 'Easier programming with a lower learning curve', 'Graphical, customer-ready inspection reports', 'Can retain a compatible existing controller to reduce cost'],
@@ -77,17 +79,17 @@ export const services: Service[] = [
       { title: 'Operator training', description: 'Hands-on training in alignment, measurement, CAD programming and report generation.' },
     ],
     lists: [
-      { title: 'CMM Manager (Nikon Metrology)', items: ['Available as an upgrade for existing manual or DCC CMMs', 'Can use the existing CMM controller, minimising expense', 'PC-based software with full CAD capabilities', 'Known for "single click" operation and a low learning curve'] },
-      { title: 'Metrolog XG (Metrologic Group)', items: ['3D measuring and quality-control software', 'Supplied as standard 3D software on many CMM brands', 'Especially suited to retrofitting CMMs, old or new', 'Connects to manual and CNC CMMs through standard Metrologic interfaces', 'Built-in DMIS (Dimensional Measuring Interface Specification) engine'] },
+      { title: 'CMM Manager (QX Metrology)', items: ['Available as an upgrade for existing manual or DCC CMMs', 'Can use the existing CMM controller, minimising expense', 'PC-based software with full CAD capabilities', 'Known for "single click" operation and a low learning curve'] },
+      { title: 'Metrolog X4 (Metrologic Group)', items: ['3D measuring and quality-control software', 'Supplied as standard 3D software on many CMM brands', 'Especially suited to retrofitting CMMs, old or new', 'Connects to manual and CNC CMMs through standard Metrologic interfaces', 'Built-in DMIS (Dimensional Measuring Interface Specification) engine'] },
     ],
     gallery: [
       { src: '/images/haviss/software-cmm-manager.webp', alt: 'CMM Manager software screen measuring a circle on a CAD part', caption: 'CMM Manager — PC-based CMM software with full CAD capability.' },
-      { src: '/images/haviss/software-metrolog-xg.webp', alt: 'Metrolog XG software showing a colour-mapped CAD comparison and inspection report', caption: 'Metrolog XG — 3D measurement and quality-control software with DMIS.' },
+      { src: '/images/haviss/software-metrolog-xg.webp', alt: 'Metrolog X4 software showing a colour-mapped CAD comparison and inspection report', caption: 'Metrolog X4 — 3D measurement and quality-control software with DMIS.' },
     ],
     applications: ['Old DOS or unsupported CMM software', 'New requirement for CAD-based inspection', 'Better graphical reporting for customers', 'Software upgrade as part of a full retrofit'],
     faqs: [
       { question: 'Can I upgrade CMM software without changing the controller?', answer: 'Often, yes. CMM Manager can be installed as an upgrade using the existing CMM controller in many configurations. Haviss checks your controller and interface first and recommends a software-only or combined upgrade.' },
-      { question: 'Which software do you offer?', answer: 'Haviss offers CMM Manager from Nikon Metrology and Metrolog XG from Metrologic Group. The right choice depends on your machine, parts, CAD requirements and reporting needs.' },
+      { question: 'Which software do you offer?', answer: 'Haviss offers CMM Manager from QX Metrology and Metrolog X4 from Metrologic Group. The right choice depends on your machine, parts, CAD requirements and reporting needs.' },
       { question: 'Will my existing CMM programmes still work?', answer: 'Existing programmes usually need conversion or re-creation in the new software. Haviss identifies the routines you rely on and validates them on the machine as part of the upgrade.' },
     ], enquiryService: 'CMM Software Upgrade',
   },
@@ -219,11 +221,12 @@ export const serviceExtras = [
   { title: 'Used CMM — Buy & Sell', summary: 'Buy a checked used CMM, or sell your existing coordinate measuring machine through Haviss.', to: '/products/used-cmm', image: '/images/haviss/cmm-bridge-drawing.webp', imageAlt: 'Drawing of a bridge-type coordinate measuring machine', number: '09' },
 ];
 
-export const brands = [
-  { slug: 'mitutoyo', name: 'Mitutoyo', note: 'Crysta and Bright series bridge CMMs, manual and CNC.' },
+/** Brand pages show that brand's own machine when a photo of it is available, otherwise a neutral probe close-up. */
+export const brands: { slug: string; name: string; note: string; image?: string; imageAlt?: string }[] = [
+  { slug: 'mitutoyo', name: 'Mitutoyo', note: 'Crysta and Bright series bridge CMMs, manual and CNC.', image: '/images/cmm-machine.webp', imageAlt: 'Mitutoyo Beyond Crysta C coordinate measuring machine' },
   { slug: 'zeiss', name: 'Zeiss', note: 'Contura, Accura and older Zeiss bridge CMMs.' },
-  { slug: 'hexagon', name: 'Hexagon', note: 'Hexagon Global and other Hexagon bridge CMMs.' },
-  { slug: 'brown-and-sharpe', name: 'Brown & Sharpe', note: 'Xcel, MicroXcel, Global and Gage 2000 machines.' },
+  { slug: 'hexagon', name: 'Hexagon', note: 'Hexagon Global and other Hexagon bridge CMMs.', image: '/images/brand-hexagon-global.webp', imageAlt: 'Hexagon Global S bridge coordinate measuring machine' },
+  { slug: 'brown-and-sharpe', name: 'Brown & Sharpe', note: 'Xcel, MicroXcel, Global and Gage 2000 machines.', image: '/images/haviss/inspection-cmm.webp', imageAlt: 'Brown & Sharpe Xcel coordinate measuring machine' },
   { slug: 'dea', name: 'DEA', note: 'DEA Global, Mistral and other DEA bridge CMMs.' },
   { slug: 'leitz', name: 'Leitz', note: 'High-accuracy Leitz PMM and Reference CMMs.' },
   { slug: 'lk', name: 'LK', note: 'LK manual and DCC CMMs, including older LK controllers.' },
@@ -241,7 +244,7 @@ export const brandServices = [
   { label: 'CMM Service', summary: 'Breakdown diagnosis, repair and preventive maintenance for all makes.', to: '/services/cmm-service', text: (b: string) => `${b} CMM repair and service: breakdown diagnosis, repair and preventive maintenance, including controllers, drives, servo amplifiers, scales and probing.` },
   { label: 'CMM Calibration', summary: 'ISO 10360-2 calibration with a full certificate, readings and positioning plots.', to: '/services/cmm-calibration', text: (b: string) => `${b} CMM calibration in accordance with ISO 10360-2 — volumetric, linear positioning (3 runs), repeatability and squareness — with a full certificate and plots.` },
   { label: 'CMM AMC', summary: 'Annual maintenance contracts with preventive visits, breakdown support and calibration.', to: '/services/cmm-amc', text: (b: string) => `An annual maintenance contract for your ${b} CMM: preventive maintenance visits, breakdown support and optional annual calibration.` },
-  { label: 'CMM Software Upgrade', summary: 'CMM Manager and Metrolog XG upgrades with full CAD capability.', to: '/services/cmm-software-upgrade', text: (b: string) => `Upgrade your ${b} CMM to CMM Manager or Metrolog XG for full CAD capability — often retaining the existing controller.` },
+  { label: 'CMM Software Upgrade', summary: 'CMM Manager and Metrolog X4 upgrades with full CAD capability.', to: '/services/cmm-software-upgrade', text: (b: string) => `Upgrade your ${b} CMM to CMM Manager or Metrolog X4 for full CAD capability — often retaining the existing controller.` },
   { label: 'CMM Relocation Services', summary: 'Dismantling, shifting, re-installation, levelling and recalibration.', to: '/services/cmm-relocation', text: (b: string) => `Safe dismantling, shifting, re-installation, levelling and recalibration when you move your ${b} CMM.` },
   { label: 'CMM Spare Parts', summary: 'Scales, controllers, drives, probes, styli and other CMM spares.', to: '/products/accessories', text: (b: string) => `${b} CMM spare parts — scales and reader heads, controllers, drives, probes, styli and cables — sourced and fitted on request, subject to availability.` },
   { label: 'Used CMM — Buy & Sell', summary: 'Buy a checked used CMM, or sell the machine you no longer need.', to: '/products/used-cmm', text: (b: string) => `Looking to buy a used ${b} CMM, or sell one you no longer need? Haviss helps buyers and sellers of used ${b} coordinate measuring machines.` },
@@ -375,7 +378,7 @@ export const chennai = {
 /** One plain-language paragraph per service page, written around common search phrases. */
 export const serviceSearchIntro: Record<string, string> = {
   'cmm-retrofit': 'Haviss provides CMM retrofit in Chennai and for customers across India. CMM retrofitting is often the most cost-effective CMM upgrade: a CMM controller upgrade with new scales, probe head, probe and software, for both manual CMM retrofit and DCC CMM retrofit projects.',
-  'cmm-software-upgrade': 'Looking for a CMM software upgrade in Chennai or elsewhere in India? We upgrade manual and DCC machines to CMM Manager or Metrolog XG CMM software, often keeping the existing controller.',
+  'cmm-software-upgrade': 'Looking for a CMM software upgrade in Chennai or elsewhere in India? We upgrade manual and DCC machines to CMM Manager or Metrolog X4 CMM software, often keeping the existing controller.',
   'cmm-service': 'Haviss offers CMM service in Chennai and across India: CMM repair after any CMM breakdown, scheduled CMM preventive maintenance and general CMM maintenance for all makes. If your CMM has stopped, call us for CMM repair in Chennai.',
   'cmm-calibration': 'Our CMM calibration services cover Chennai, Tamil Nadu and customers across India. Calibration is carried out in accordance with ISO 10360-2, and each machine receives a CMM calibration certificate with readings and positioning plots.',
   'cmm-amc': 'Haviss offers CMM AMC in Chennai and across India — a CMM annual maintenance contract covering preventive maintenance visits, breakdown support and optional annual calibration.',

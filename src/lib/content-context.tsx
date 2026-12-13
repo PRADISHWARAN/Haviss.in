@@ -37,6 +37,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       company.phoneHref = `tel:${company.phone.replace(/[^+\d]/g, '')}`;
       company.mapsOffice = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.registeredOffice)}`;
       company.mapsWorks = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.works)}`;
+      company.mapsBranch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.branch)}`;
       const services = defaultServices.map(service => {
         const override = published[`service:${service.slug}`] as { description?: unknown; overview?: unknown; summary?: unknown } | undefined;
         return { ...service, overview: safeText(override?.overview, safeText(override?.description, service.overview)), summary: safeText(override?.summary, service.summary) };
