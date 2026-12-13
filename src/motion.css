@@ -1,0 +1,200 @@
+/*
+ * Motion & polish layer.
+ * Adds entrance animation, scroll reveals and richer hover states on top of the existing
+ * template without changing its layout. Everything is disabled for prefers-reduced-motion.
+ */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-soft:cubic-bezier(.4,0,.2,1)}
+
+/* ---------- Keyframes ---------- */
+@keyframes rise-in{from{opacity:0;transform:translate3d(0,28px,0)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes hero-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes scan-line{0%{transform:translateY(-10%);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(700px);opacity:0}}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 #f1563766}70%{box-shadow:0 0 0 9px #f1563700}100%{box-shadow:0 0 0 0 #f1563700}}
+@keyframes nudge-x{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes nudge-y{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes slow-spin{to{transform:rotate(360deg)}}
+@keyframes drop-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes grid-drift{from{background-position:0 0,0 0}to{background-position:90px 90px,90px 90px}}
+@keyframes draw-axis{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+
+/* ---------- Header: scroll shadow, progress bar, animated nav ---------- */
+.header{transition:box-shadow .3s var(--ease-soft),border-color .3s}
+.header.is-scrolled{box-shadow:0 8px 28px #0b17300f;border-bottom-color:transparent}
+.scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--blue),var(--haviss,#f15637));transform:scaleX(0);transform-origin:left;pointer-events:none;z-index:2}
+.brand .brand-badge{transition:transform .35s var(--ease-out),box-shadow .35s}
+.brand:hover .brand-badge{transform:translateY(-1px);box-shadow:0 8px 18px #f1563740}
+.nav-toggle svg{transition:transform .25s var(--ease-soft)}
+.nav-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nav-dropdown{animation:drop-in .25s var(--ease-out) both}
+.nav-dropdown>a{transition:background .2s,color .2s,padding .2s}
+.nav-dropdown>a svg{transition:transform .2s var(--ease-soft)}
+.nav-dropdown>a:hover svg{transform:translate(2px,-2px)}
+@media(min-width:1081px){
+ .main-nav>a,.nav-group-label>a{transition:color .2s}
+ .main-nav>a:hover,.nav-group-label>a:hover{color:var(--blue)}
+ .main-nav>a:after{content:'';height:2px;position:absolute;left:0;right:0;bottom:26px;background:var(--blue);transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease-out)}
+ .main-nav>a:hover:after,.main-nav>a.active:after{transform:scaleX(1);transform-origin:left}
+ .nav-dropdown>a:hover{padding-left:16px}
+}
+@media(max-width:1080px){.main-nav.nav-open{animation:drop-in .28s var(--ease-out) both}}
+
+/* ---------- Buttons & links ---------- */
+.button{position:relative;overflow:hidden;isolation:isolate}
+.button:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff38 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease-out)}
+.button:hover:before{transform:translateX(120%)}
+.button svg{transition:transform .3s var(--ease-out)}
+.button:hover svg{transform:translate(3px,-3px)}
+.button:active{transform:translateY(0) scale(.98)}
+.button-white:hover{box-shadow:0 10px 26px #0000002a}
+.text-link svg{transition:transform .3s var(--ease-out)}
+.text-link:hover svg{transform:translate(2px,-2px)}
+
+/* ---------- Home hero ---------- */
+.hero-photo{animation:hero-zoom 14s var(--ease-out) both}
+.hero-grid{animation:grid-drift 40s linear infinite}
+.hero-grid:after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#f48c75aa 20%,#f48c75 45%,transparent 75%);box-shadow:0 0 14px #f48c7588;animation:scan-line 7s 1.6s var(--ease-soft) infinite}
+.hero-content>*{animation:rise-in .9s var(--ease-out) both}
+.hero-content>:nth-child(1){animation-delay:.1s}
+.hero-content>:nth-child(2){animation-delay:.22s}
+.hero-content>:nth-child(3){animation-delay:.38s}
+.hero-content>:nth-child(4){animation-delay:.5s}
+.hero-content>:nth-child(5){animation-delay:.62s}
+.hero-eyebrow>span{animation:pulse-ring 2.4s 1.2s infinite}
+.hero h1 em{background:linear-gradient(90deg,#f48c75,#ffb39f,#f48c75);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine-text 6s linear infinite}
+@keyframes shine-text{to{background-position:-200% 0}}
+.hero-coordinate{animation:fade-in 1.2s .9s both}
+.coordinate-cross{display:inline-block;animation:slow-spin 24s linear infinite}
+.hero-bottom{animation:fade-in 1s 1s both}
+.hero-bottom a{transition:color .2s}
+.hero-bottom a:hover{color:#f48c75}
+.hero-bottom a span{display:inline-block;animation:nudge-y 1.8s ease-in-out infinite}
+
+/* Capability strip */
+.status-dot{animation:pulse-ring 2.4s infinite}
+.capability-strip>.container>svg{animation:nudge-x 2.2s ease-in-out infinite}
+
+/* ---------- Inner page heroes ---------- */
+.inner-hero-photo{animation:hero-zoom 12s var(--ease-out) both}
+.inner-hero .container>*,.page-hero .container>*{animation:rise-in .8s var(--ease-out) both}
+.inner-hero .container>:nth-child(2),.page-hero .container>:nth-child(2){animation-delay:.08s}
+.inner-hero .container>:nth-child(3),.page-hero .container>:nth-child(3){animation-delay:.16s}
+.inner-hero .container>:nth-child(4),.page-hero .container>:nth-child(4){animation-delay:.24s}
+.inner-hero .container>:nth-child(n+5),.page-hero .container>:nth-child(n+5){animation-delay:.32s}
+.hero-axis{animation:draw-axis 1.2s .5s var(--ease-out) both}
+
+/* ---------- Scroll reveal (set up by src/lib/motion.ts) ---------- */
+[data-reveal="pending"]{opacity:0;transform:translate3d(0,32px,0)}
+[data-reveal="in"]{opacity:1;transform:none;transition:opacity .8s var(--ease-out) var(--reveal-delay,0ms),transform .9s var(--ease-out) var(--reveal-delay,0ms)}
+.photo-gallery figure[data-reveal="pending"],.retrofit-image[data-reveal="pending"],.inner-editorial-image[data-reveal="pending"]{transform:scale(.96)}
+
+/* ---------- Cards & tiles ---------- */
+.service-card{position:relative}
+.service-card:before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease-out);z-index:2}
+.service-card:hover:before{transform:scaleX(1)}
+.service-card:hover{box-shadow:0 22px 40px #0b173016}
+.image-arrow{transition:transform .35s var(--ease-out),background .25s,color .25s}
+.service-card:hover .image-arrow{background:var(--blue);color:#fff;transform:rotate(45deg)}
+.service-card-content>svg{transition:transform .4s var(--ease-out)}
+.service-card:hover .service-card-content>svg{transform:translateY(-3px) scale(1.08)}
+.service-explore svg{transition:transform .3s var(--ease-out)}
+.service-card:hover .service-explore{color:var(--blue)}
+.service-card:hover .service-explore svg{transform:translateX(4px)}
+
+.value-icon>svg,.why-item>svg{transition:transform .45s var(--ease-out)}
+.value-item:hover .value-icon>svg,.why-item:hover>svg{transform:translateY(-4px) rotate(-6deg)}
+.why-item h3,.value-item h3{transition:color .25s}
+.why-item:hover h3,.value-item:hover h3{color:var(--blue)}
+
+.brand-chips a{position:relative;overflow:hidden}
+.brand-chips a:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out)}
+.brand-chips a:hover:after{transform:scaleX(1)}
+.brand-chips a svg{transition:transform .3s var(--ease-out)}
+.brand-chips a:hover svg{transform:translate(2px,-2px)}
+
+.industry-grid>a{position:relative;transition:background .3s}
+.industry-grid>a:before{content:'';position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--blue),#f48c75);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease-out)}
+.industry-grid>a:hover:before{transform:scaleX(1)}
+.industry-top>svg{transition:transform .45s var(--ease-out),color .3s}
+.industry-grid>a:hover .industry-top>svg:first-child{transform:scale(1.1)}
+.industry-grid>a:hover .industry-top>svg:last-child{color:#f48c75;transform:translate(3px,-3px)}
+
+.equipment-option{transition:background .25s,border-color .25s}
+.equipment-option>div>svg{transition:transform .3s var(--ease-out)}
+.equipment-option:hover>div>svg{transform:translate(3px,-3px)}
+
+.process-grid>div .step-number{position:relative}
+.process-grid>div .step-number:after{content:'';position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease-out)}
+.process-grid>div:hover .step-number:after{transform:scaleX(1)}
+.step-number>svg{transition:transform .3s var(--ease-out),color .3s}
+.process-grid>div:hover .step-number>svg{transform:translateX(5px);color:var(--blue)}
+
+.advantage-list li{transition:border-color .25s,transform .25s var(--ease-out),box-shadow .25s}
+.advantage-list li:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 18px #0b17300d}
+.topic-tags>span{transition:border-color .2s,color .2s}
+.topic-tags>span:hover{border-color:var(--blue);color:var(--blue)}
+
+/* Images: slow zoom on hover */
+.retrofit-image>img,.training-image>img,.home-split-image img{transition:transform 1.2s var(--ease-out),filter .6s}
+.retrofit-section:hover .retrofit-image>img,.training-image:hover>img,.home-split-image:hover img{transform:scale(1.045)}
+.retrofit-section:hover .retrofit-image>img{filter:brightness(.9)}
+.photo-gallery img{transition:transform .9s var(--ease-out)}
+.photo-gallery figcaption{transition:padding .35s var(--ease-out)}
+.photo-gallery figure:hover figcaption{padding-bottom:18px}
+
+/* Inner-page cards */
+.service-directory-card,.related-grid>a,.resource-card,.product-category-card,.equipment-card{transition:border-color .25s,box-shadow .3s,transform .35s var(--ease-out),background .25s}
+.service-directory-card:hover,.resource-card:hover,.product-category-card:hover,.equipment-card:hover{transform:translateY(-4px)}
+.related-grid>a:hover{transform:translateY(-3px)}
+.faq-list details summary{transition:color .2s}
+.faq-list details summary:hover{color:var(--blue)}
+.faq-list details[open]>*:not(summary){animation:drop-in .3s var(--ease-out) both}
+
+/* Final CTA */
+.final-cta:after{animation:slow-spin 60s linear infinite;transform-origin:50% 50%}
+.cta-phone{transition:gap .25s,color .2s}
+.cta-phone:hover{gap:16px}
+
+/* Footer */
+.footer-main>div>a:not(.brand){transition:color .2s,transform .25s var(--ease-out)}
+.footer-main>div>a:not(.brand):not(.footer-number):hover{transform:translateX(4px)}
+
+/* ---------- Back to top ---------- */
+.back-to-top{position:fixed;right:24px;bottom:24px;z-index:85;width:46px;height:46px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;box-shadow:0 10px 26px #0b173033;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .3s,transform .35s var(--ease-out),visibility .3s,background .2s}
+.back-to-top.is-visible{opacity:1;visibility:visible;transform:none}
+.back-to-top:hover{background:var(--blue)}
+.back-to-top:hover svg{animation:nudge-y 1s ease-in-out infinite reverse}
+body:has(.whatsapp) .back-to-top{bottom:84px}
+@media(max-width:760px){
+ .back-to-top{right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:42px;height:42px}
+ body:has(.whatsapp) .back-to-top{bottom:calc(130px + env(safe-area-inset-bottom))}
+ body:has(.enquiry-form:focus-within) .back-to-top{display:none}
+}
+
+/* ---------- Fixes ---------- */
+/* Skip link never peeks into view (e.g. in tall screenshots or on zoom); shows on keyboard focus. */
+.skip-link{transform:translateY(-200%);transition:transform .2s}
+.skip-link:focus{transform:none}
+
+/* Phones: the side-by-side service card image grew to the photo's natural height,
+   leaving big empty gaps in the text column. Pin the photo to the card instead. */
+@media(max-width:480px){
+ .service-card-image,.service-directory-image{height:auto;min-height:200px}
+ .service-card-image img,.service-directory-image img{position:absolute;inset:0}
+}
+
+/* ---------- Reduced motion: keep everything static ---------- */
+@media (prefers-reduced-motion: reduce){
+ *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+ .hero-grid:after{display:none}
+ [data-reveal]{opacity:1!important;transform:none!important}
+}
+
+/* Brand pages list an odd number of service cards: let the last one span the row. */
+@media(min-width:701px){.brand-service-list>article:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* Phones: comfortable tap targets (at least 32px tall) for breadcrumbs and contact links. */
+@media(max-width:760px){
+ .breadcrumb a,.inner-breadcrumb a,.hero-bottom a,main a[href^="tel:"],main a[href^="mailto:"],nav[aria-label="Article contents"] a{min-height:32px;align-items:center}
+ .breadcrumb a,.inner-breadcrumb a{display:inline-flex}
+}

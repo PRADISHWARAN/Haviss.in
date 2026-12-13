@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, Phone, Mail, MapPin, Menu, X, ChevronDown, Crosshair } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Phone, Mail, MapPin, Menu, X, ChevronDown, Crosshair, ArrowUp } from 'lucide-react';
+import { useScrollState } from '../lib/motion';
 import { useSiteContent } from '../lib/content-context';
 import { brands } from '../data/content';
 
 export function Logo({ light = false }: {light?: boolean}) {
-  return <Link to="/" className={`brand ${light ? 'brand-light' : ''}`} aria-label="Haviss 3D Metrology Solutions home"><span className="brand-badge"><strong>HAVISS</strong><small>3D METROLOGY SOLUTIONS</small></span></Link>;
+  return <Link to="/" className={`brand ${light ? 'brand-light' : ''}`}><span className="brand-badge"><strong>HAVISS</strong><small>3D METROLOGY SOLUTIONS</small></span></Link>;
 }
 
 export function Header() {
@@ -13,13 +14,20 @@ export function Header() {
  const [servicesOpen, setServicesOpen] = useState(false);
  const {pathname} = useLocation();
  const {company, services} = useSiteContent();
+ const [scrolled, setScrolled] = useState(false);
+ const [showTop, setShowTop] = useState(false);
+ const progressRef = useRef<HTMLSpanElement>(null);
+ useScrollState(useCallback(state => {
+   setScrolled(state.scrolled); setShowTop(state.showTop);
+   if (progressRef.current) progressRef.current.style.transform = `scaleX(${state.progress})`;
+ }, []));
  useEffect(() => {setOpen(false); setServicesOpen(false);}, [pathname]);
  useEffect(() => {
    const onKey = (event: KeyboardEvent) => {if (event.key === 'Escape') {setOpen(false);setServicesOpen(false);}};
    document.addEventListener('keydown',onKey);
    return () => document.removeEventListener('keydown',onKey);
  },[]);
- return <><a className="skip-link" href="#main">Skip to content</a><div className="topbar"><div className="container"><span>SERVING ALL YOUR COORDINATE MEASURING MACHINE NEEDS</span><div><a href={company.phoneHref}><Phone size={12}/>{company.phone}</a>{company.email && <a href={`mailto:${company.email}`}><Mail size={12}/>{company.email}</a>}</div></div></div><header className="header"><div className="container header-inner"><Logo/><nav id="main-navigation" onClick={(event)=>{if ((event.target as HTMLElement).closest("a")) setOpen(false)}} className={open?'main-nav nav-open':'main-nav'} aria-label="Main navigation"><NavLink to="/" end>Home</NavLink><NavLink to="/about">About us</NavLink><div className="nav-group"><div className="nav-group-label"><NavLink to="/services">Services</NavLink><button className="nav-toggle" aria-label="Show services" aria-expanded={servicesOpen} onClick={()=>setServicesOpen(!servicesOpen)}><ChevronDown size={12}/></button></div>{servicesOpen&&<div className="nav-dropdown">{services.map(service=><Link key={service.slug} to={`/services/${service.slug}`}>{service.shortTitle}<ArrowUpRight size={14}/></Link>)}<Link to="/training">CMM Training<ArrowUpRight size={14}/></Link></div>}</div><NavLink to="/products">Products</NavLink><NavLink to="/products/modular-fixtures">CMM Fixtures</NavLink><NavLink to="/cmm-brands">Brands</NavLink><NavLink to="/training">Training</NavLink><NavLink to="/contact">Contact</NavLink></nav><Link to="/request-quote" className="button button-primary header-quote">Request a Quote <ArrowUpRight size={17}/></Link><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-controls="main-navigation" aria-expanded={open} aria-label={open?'Close navigation':'Open navigation'}><span>{open?'Close':'Menu'}</span>{open?<X/>:<Menu/>}</button></div></header></>;
+ return <><a className="skip-link" href="#main">Skip to content</a><div className="topbar"><div className="container"><span>SERVING ALL YOUR COORDINATE MEASURING MACHINE NEEDS</span><div><a href={company.phoneHref}><Phone size={12}/>{company.phone}</a>{company.email && <a href={`mailto:${company.email}`}><Mail size={12}/>{company.email}</a>}</div></div></div><header className={scrolled?'header is-scrolled':'header'}><span className="scroll-progress" ref={progressRef} aria-hidden="true"/><div className="container header-inner"><Logo/><nav id="main-navigation" onClick={(event)=>{if ((event.target as HTMLElement).closest("a")) setOpen(false)}} className={open?'main-nav nav-open':'main-nav'} aria-label="Main navigation"><NavLink to="/" end>Home</NavLink><NavLink to="/about">About us</NavLink><div className="nav-group"><div className="nav-group-label"><NavLink to="/services">Services</NavLink><button className="nav-toggle" aria-label="Show services" aria-expanded={servicesOpen} onClick={()=>setServicesOpen(!servicesOpen)}><ChevronDown size={12}/></button></div>{servicesOpen&&<div className="nav-dropdown">{services.map(service=><Link key={service.slug} to={`/services/${service.slug}`}>{service.shortTitle}<ArrowUpRight size={14}/></Link>)}<Link to="/training">CMM Training<ArrowUpRight size={14}/></Link></div>}</div><NavLink to="/products">Products</NavLink><NavLink to="/products/modular-fixtures">CMM Fixtures</NavLink><NavLink to="/cmm-brands">Brands</NavLink><NavLink to="/training">Training</NavLink><NavLink to="/contact">Contact</NavLink></nav><Link to="/request-quote" className="button button-primary header-quote">Request a Quote <ArrowUpRight size={17}/></Link><button className="mobile-menu" onClick={()=>setOpen(!open)} aria-controls="main-navigation" aria-expanded={open}><span>{open?'Close':'Menu'}</span>{open?<X/>:<Menu/>}</button></div></header><button type="button" className={showTop?'back-to-top is-visible':'back-to-top'} onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})} aria-label="Back to top" aria-hidden={!showTop} tabIndex={showTop?0:-1}><ArrowUp size={18}/></button></>;
 }
 
 export function FinalCTA() {const {company}=useSiteContent();return <section className="final-cta"><div className="container cta-inner"><div><span className="eyebrow light"><span/>LET’S TALK PRECISION</span><h2>Let’s solve your next<br/>measurement challenge.</h2><p>From a single inspection to a complete CMM retrofit, call us or send your requirement — we will find the right solution for your machine.</p></div><div className="cta-actions"><Link to="/request-quote" className="button button-white">Request a Quote <ArrowUpRight size={19}/></Link><a className="cta-phone" href={company.phoneHref}><Phone size={16}/>{company.phone} <ArrowUpRight size={16}/></a></div></div></section>}

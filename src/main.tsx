@@ -7,6 +7,7 @@ import './fonts.css';
 import './styles.css';
 import './mobile.css';
 import './haviss.css';
+import './motion.css';
 
 const app = <React.StrictMode><BrowserRouter><SiteContentProvider><App /></SiteContentProvider></BrowserRouter></React.StrictMode>;
 ReactDOM.createRoot(document.getElementById('root')!).render(app);

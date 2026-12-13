@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "check": "tsc -b",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test --project=desktop --project=mobile",
+    "test:e2e:report": "playwright show-report artifacts/playwright/report",
+    "test:perf": "playwright test --project=perf-desktop --project=perf-mobile --workers=1"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -20,6 +23,8 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
