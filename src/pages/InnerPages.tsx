@@ -5,6 +5,7 @@ import {serviceSearchIntro,  industries, productCategories, resources, brands, b
 import { useSiteContent } from '../lib/content-context';
 import EnquiryForm from '../components/EnquiryForm';
 import BrandGallery from '../components/BrandGallery';
+import HeroImageViewer from '../components/HeroImageViewer';
 import { heroPhotoFor, photosFor } from '../data/brand-photos';
 import './inner-pages.css';
 
@@ -21,6 +22,7 @@ function PageHero({ eyebrow, title, description, current, image, imageAlt, paren
     {image && <img className="inner-hero-photo" src={image} alt={imageAlt || ''} {...{fetchpriority:'high'}}/>}
     <div className="inner-hero-overlay"/>
     <div className="container inner-hero-content"><Breadcrumb current={current} parent={parent}/><p className="eyebrow"><span/>{eyebrow}</p><h1>{title}</h1>{description && <p className="inner-hero-description">{description}</p>}{children && <div className="inner-hero-actions">{children}</div>}</div>
+    {image && <HeroImageViewer src={image} alt={imageAlt || ''}/>}
     {gizmo && <div className="hero-gizmo" aria-hidden="true"><div className="gizmo-stage">{['front','back','right','left','top','bottom'].map(face=><span key={face} className={`gizmo-face gizmo-${face}`}/>)}<span className="gizmo-scan"/><span className="gizmo-axis gizmo-x"><b>X</b></span><span className="gizmo-axis gizmo-y"><b>Z</b></span><span className="gizmo-axis gizmo-z"><b>Y</b></span><span className="gizmo-probe"/></div></div>}
   </section>;
 }

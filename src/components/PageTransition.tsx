@@ -2,47 +2,45 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, LazyMotion, MotionConfig, m, type Variants } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { setupReveal } from '../lib/motion';
-import { prefersReducedMotion, scrollToElement, scrollToTop } from '../lib/experience';
+import { scrollToElement, scrollToTop } from '../lib/experience';
 
 /*
- * 3D page transitions: the current page tilts back into depth while a laser line scans the
- * screen, then the next page swings forward into place. The first page is never animated, so
- * the prerendered HTML is shown as-is, and the wrapper rests at `transform: none` so sticky and
- * fixed elements behave normally between transitions.
+ * Page transitions.
+ *
+ * Previous design tilted the current page backward from the user's scroll
+ * position while a red laser line scanned the screen. When the user was deep
+ * in a long page (e.g. the home page) and navigated, the tilt revealed empty
+ * space below the content and the laser felt like a loading error. Replaced
+ * with a fast scale + fade crossfade; the page is scrolled to the top
+ * *before* the exit plays so the transition always starts from a predictable
+ * frame. Still carries a subtle 3D feel (depth scale) without the awkward
+ * pivot.
  */
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const TRANSITIONING = 'is-page-transitioning';
 const loadFeatures = () => import('../lib/motion-features').then(mod => mod.default);
 
 const variants: Variants = {
-  initial: { opacity: 0, rotateY: -10, rotateX: 5, z: -260, y: 34, scale: 0.97 },
+  initial: { opacity: 0, scale: 1.035, y: 12 },
   enter: {
-    opacity: 1, rotateY: 0, rotateX: 0, z: 0, y: 0, scale: 1,
-    transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1], opacity: { duration: 0.45, ease: 'easeOut' } },
+    opacity: 1, scale: 1, y: 0,
+    transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1], opacity: { duration: 0.35, ease: 'easeOut' } },
   },
-  // The page visibly swings back into depth first, and only then fades.
   exit: {
-    opacity: 0, rotateY: 11, rotateX: -5, z: -420, scale: 0.93,
-    transition: { duration: 0.5, ease: [0.45, 0, 0.75, 0.25], opacity: { duration: 0.3, delay: 0.2, ease: 'easeIn' } },
+    opacity: 0, scale: 0.985, y: -8,
+    transition: { duration: 0.22, ease: 'easeIn' },
   },
 };
 
-/** Pivot the 3D motion around the middle of what is currently on screen. */
+/** Pivot the scale around the vertical centre of the viewport so the scale
+ *  always feels centred on screen, regardless of where the user scrolled
+ *  before clicking. (Previously the pivot tracked scroll position, which
+ *  caused awkward motion when leaving the bottom of a long page.) */
 function setOrigin() {
   const main = document.getElementById('main');
   if (!main) return;
-  const top = main.getBoundingClientRect().top + window.scrollY;
-  const y = Math.max(0, window.scrollY + window.innerHeight * 0.45 - top);
-  main.style.setProperty('--page-origin-y', `${Math.round(y)}px`);
-}
-
-function spawnScan() {
-  if (prefersReducedMotion()) return;
-  const scan = document.createElement('div');
-  scan.className = 'route-scan';
-  scan.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(scan);
-  window.setTimeout(() => scan.remove(), 1300);
+  const centerY = window.innerHeight / 2;
+  main.style.setProperty('--page-origin-y', `${Math.round(centerY)}px`);
 }
 
 /** Runs once per page: scroll position and scroll-reveal for the page that just arrived. */
@@ -72,11 +70,15 @@ export function PageTransition({ children }: { children: ReactNode }) {
     previous.current = pathname;
     // Pages reached in-app play their entrance animations from the start.
     document.documentElement.style.setProperty('--boot-elapsed', '0ms');
+    // Scroll to the top of the viewport *before* the current page starts
+    // its exit animation. Keeping the outgoing page at the top avoids the
+    // "tilt reveals empty space below" glitch that users saw when navigating
+    // from the bottom of a long page like Home to About.
+    scrollToTop();
     setOrigin();
     document.documentElement.classList.add(TRANSITIONING);
-    spawnScan();
     window.clearTimeout(safety.current);
-    safety.current = window.setTimeout(() => document.documentElement.classList.remove(TRANSITIONING), 2400);
+    safety.current = window.setTimeout(() => document.documentElement.classList.remove(TRANSITIONING), 1400);
   }, [pathname]);
 
   useEffect(() => () => window.clearTimeout(safety.current), []);
