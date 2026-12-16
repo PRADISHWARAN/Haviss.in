@@ -9,6 +9,7 @@ import './mobile.css';
 import './haviss.css';
 import './motion.css';
 import './experience.css';
+import './theme.css';
 
 // React replaces the prerendered markup. Its entrance animations have already been playing since
 // the first paint, so continue them from that point instead of replaying them (see experience.css).
