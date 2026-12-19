@@ -1,0 +1,177 @@
+/* Keep the signed-in workspace and the site's shared form controls on the same palette. */
+.admin-shell:not(.admin-login-shell) {
+  --control-border: #8190a4;
+  background: var(--surface-soft);
+  color: var(--ink-strong);
+}
+
+[data-theme="dark"] .admin-shell:not(.admin-login-shell) {
+  --control-border: #647895;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(h1, h2, h3, .field) {
+  color: var(--ink-strong);
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(
+  .admin-top p, .admin-back, .admin-tabs button, .admin-section-heading p, .admin-empty,
+  .admin-detail > p, .admin-detail dt, .admin-detail > small, .admin-retry-help,
+  .field small, .consent-field, .admin-table th
+) {
+  color: var(--ink-soft);
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(
+  .admin-role, .admin-tabs, .admin-table th, .admin-table td
+) {
+  border-color: var(--divider);
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(
+  .admin-table-wrap, .admin-editor, .admin-detail
+) {
+  background: var(--surface);
+  border-color: var(--divider);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-table th, .admin-product-thumb) {
+  background: var(--surface-soft);
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-tabs button[aria-current], .admin-tabs button:hover) {
+  color: var(--brand);
+  border-bottom-color: currentColor;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-text-button, .admin-detail a) {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(
+  .admin-secondary, .admin-pagination button, .field input, .field select, .field textarea
+) {
+  background: var(--surface);
+  color: var(--ink-strong);
+  border-color: var(--control-border);
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-secondary, .admin-pagination button):enabled:hover {
+  color: var(--brand);
+  border-color: currentColor;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container .field :is(input, textarea)::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container .field {
+  min-width: 0;
+  font-size: 14px;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-detail, .admin-top p, .admin-table td, .form-status) {
+  overflow-wrap: anywhere;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-enquiry-grid td:first-child, .admin-actions, .status-badge) {
+  white-space: nowrap;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container :is(.admin-table, .admin-text-button, .consent-field) {
+  font-size: 13px;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container .admin-text-button {
+  min-height: 32px;
+}
+
+.admin-table-wrap:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.admin-shell:not(.admin-login-shell) .admin-container .admin-pagination {
+  position: sticky;
+  left: 0;
+  flex-wrap: wrap;
+}
+
+[data-theme="dark"] .admin-shell:not(.admin-login-shell) .admin-container .status-badge {
+  background: #3b221e;
+  color: #ffb6a3;
+}
+
+[data-theme="dark"] .admin-shell:not(.admin-login-shell) .admin-container :is(
+  .admin-delivery-alert, .status-contacted, .status-notification-failed, .status-notification-pending
+) {
+  background: #352810;
+  border-color: #775822;
+  color: #ffdc92;
+}
+
+[data-theme="dark"] .admin-shell:not(.admin-login-shell) .admin-container .status-quoted {
+  background: #30244e;
+  color: #d9c5ff;
+}
+
+[data-theme="dark"] .admin-shell:not(.admin-login-shell) .admin-container :is(
+  .status-closed, .status-notification-sent, .form-success
+) {
+  background: #0f2a20;
+  border-color: #1b4d3a;
+  color: #a7f3d0;
+}
+
+@media (max-width: 1000px) {
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-enquiry-grid:has(.admin-detail) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .admin-shell:not(.admin-login-shell) .admin-container .field :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 12px;
+    margin-bottom: 16px;
+  }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-top > div { display: contents; }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-top :is(h1, p) { grid-column: 1 / -1; }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-top .admin-secondary {
+    grid-area: 1 / 2;
+    font-size: 13px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-tabs {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-shell:not(.admin-login-shell) .admin-container .admin-pagination {
+    padding: 12px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}

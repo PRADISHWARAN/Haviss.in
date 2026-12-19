@@ -1,0 +1,230 @@
+.admin-shell.admin-login-shell {
+  --access-line: #8190a4;
+  --access-halo: #dce7f1;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(16px, 4vh, 48px) clamp(20px, 5vw, 80px);
+  display: grid;
+  place-items: center;
+  color: var(--ink-strong);
+  background: radial-gradient(ellipse at 30% 42%, var(--access-halo), transparent 64%), var(--surface-soft);
+}
+[data-theme="dark"] .admin-login-shell {
+  --access-line: #647895;
+  --access-halo: #152c4a;
+  --ink-soft: #adbed5;
+}
+.access-layout { width: min(1072px, 100%); min-width: 0; }
+.access-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.access-nav .admin-back {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink-body);
+}
+.access-nav .admin-back:hover, .admin-login .access-switch:hover { color: var(--brand); }
+.access-card {
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  background: var(--surface);
+  border-radius: 20px;
+  overflow: clip;
+  box-shadow: 0 24px 62px -25px #0711204d, 0 0 0 1px var(--divider);
+}
+.access-scene {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: #0b1730;
+  padding: clamp(22px, 2.5vw, 36px);
+}
+.access-scene .brand { position: relative; z-index: 1; }
+.access-scene .brand:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.machine-caption {
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  color: #dce7f8;
+}
+.machine-caption > span:first-child {
+  font: 600 11px/1.4 var(--font-body);
+  letter-spacing: .14em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.machine-caption > span:first-child::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #ff8b70;
+}
+.machine-hint { display: none; font-size: 13px; align-items: center; gap: 8px; }
+.admin-machine.is-ready ~ .machine-caption .machine-hint { display: inline-flex; }
+.machine-hint svg { color: #ff947a; }
+
+.access-card .admin-login {
+  min-width: 0;
+  padding: clamp(34px, 4.25vw, 64px);
+  align-self: center;
+}
+.admin-login .access-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand);
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.admin-login h1 {
+  font-size: clamp(34px, 3.6vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: var(--ink-strong);
+  margin: 18px 0 12px;
+  text-wrap: balance;
+}
+.admin-login h1 > span { color: var(--brand); }
+.admin-login p { color: var(--ink-soft); margin: 0; font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+.admin-login form { margin-top: 28px; display: grid; gap: 20px; }
+.access-field { min-width: 0; }
+.access-field label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--ink-strong);
+  font-weight: 600;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.access-input { position: relative; color: var(--ink-soft); }
+.access-input > svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.access-input input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 12px 14px 12px 45px;
+  border: 1px solid var(--access-line);
+  background: var(--surface-soft);
+  border-radius: 8px;
+  font: 400 16px/1.45 var(--font-body);
+  color: var(--ink-strong);
+}
+#staff-password { padding-right: 52px; }
+.access-input input:focus {
+  border-color: var(--brand);
+  outline: 3px solid color-mix(in srgb, var(--brand) 23%, transparent);
+  outline-offset: 0;
+}
+.access-reveal {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink-body);
+}
+.access-reveal:hover { color: var(--brand); }
+.access-submit {
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #bc381d;
+  color: #fff;
+  font: 650 15px/1.5 var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 50px;
+  margin-top: 4px;
+  transition: background .18s;
+}
+.access-submit:hover { background: #a42e15; }
+.access-submit:focus-visible, .access-reveal:focus-visible, .access-switch:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.admin-login > small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 20px;
+  text-align: center;
+}
+.access-pending { display: grid; gap: 16px; }
+.access-pending strong { color: var(--ink-strong); overflow-wrap: anywhere; }
+.access-switch {
+  border: 0;
+  color: var(--ink-strong);
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  min-height: 44px;
+}
+.access-check { display: flex; gap: 10px; align-items: center; }
+.admin-login .access-error {
+  padding: 14px 16px;
+  margin-top: 18px;
+  border-radius: 8px;
+  border: 1px solid var(--brand);
+  color: var(--ink-strong);
+  background: var(--brand-soft);
+  font-size: 14px;
+}
+@media (min-width: 861px) {
+  .access-card { min-height: 540px; }
+}
+@media (max-width: 860px) {
+  .admin-shell.admin-login-shell { padding: 12px clamp(14px, 4vw, 32px) 24px; }
+  .access-nav { margin-bottom: 12px; }
+  .access-card { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
+  .access-layout { max-width: 540px; }
+  .access-scene { height: clamp(166px, 48vw, 234px); padding: 16px; }
+  .access-scene .brand { transform: scale(.72); transform-origin: top left; }
+  .machine-caption > span:first-child { display: none; }
+  .machine-caption { justify-content: flex-end; }
+  .machine-hint { font-size: 11px; gap: 6px; }
+  .access-card .admin-login { padding: clamp(22px, 6vw, 36px); }
+  .admin-login h1 { margin: 12px 0 8px; }
+  .admin-login p { font-size: 14px; }
+  .admin-login form { margin-top: 21px; gap: 16px; }
+  .admin-login > small { margin-top: 15px; font-size: 12px; }
+}
+@media (max-height: 720px) and (max-width: 860px) {
+  .access-scene { height: 145px; padding: 12px; }
+}
+@media (max-width: 360px) {
+  .access-card .admin-login { padding: 20px 16px; }
+  .admin-login h1 { font-size: 30px; }
+  .admin-login .access-label { font-size: 10px; }
+  .machine-hint { font-size: 10px; gap: 4px; }
+}

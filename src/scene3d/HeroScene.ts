@@ -21,8 +21,10 @@ export type HeroSceneOptions = {
   /** The hero section: used for sizing, pointer parallax and visibility. */
   host: HTMLElement;
   hud?: HeroHud;
-  /** Drag to rotate (fine pointers only, so touch scrolling is never captured). */
+  /** Drag to rotate. */
   interactive: boolean;
+  /** Frame the whole machine in a standalone panel, independent of hero copy and scroll. */
+  centered?: boolean;
   /** Phones and small tablets: lower resolution, no shadow maps, fewer scan points. */
   lite: boolean;
   onReady?: () => void;
@@ -287,7 +289,7 @@ function planSteps(points: Contact[]): Step[] {
 
 /* ------------------------------------------------------------------ scene */
 export function mountHeroScene(opts: HeroSceneOptions): () => void {
-  const { canvas, host, hud, interactive, lite } = opts;
+  const { canvas, host, hud, interactive, lite, centered = false } = opts;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -613,11 +615,12 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
     camera.aspect = width / height;
     // Full-height canvas: the machine stands to the right of the copy. On narrow screens the canvas is
     // its own band under the buttons and the machine is centred in it, sized to fit both ways.
-    side = height >= host.clientHeight * 0.9 && camera.aspect >= 1.2;
+    side = !centered && height >= host.clientHeight * 0.9 && camera.aspect >= 1.2;
     const distance = side ? 26.25 * Math.max(1, 1.75 / camera.aspect) : Math.max(25 / camera.aspect, 27.5);
     const dir = camera.position.clone().sub(target).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
-    if (side) camera.setViewOffset(width, height, -width * 0.2, height * 0.05, width, height);
+    if (centered) camera.setViewOffset(width, height, 0, height * 0.035, width, height);
+    else if (side) camera.setViewOffset(width, height, -width * 0.2, height * 0.05, width, height);
     else camera.setViewOffset(width, height, 0, -height * 0.02, width, height);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
@@ -710,11 +713,11 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
 
     // Intro: the machine rises into place and the camera settles.
     const intro = easeOut(clamp((t - started) / 2.2));
-    stage.position.y = (1 - intro) * -1.1;
+    stage.position.y = centered ? 0 : (1 - intro) * -1.1;
     stage.rotation.y = (1 - intro) * -0.55;
 
     // Scroll depth and pointer parallax.
-    const scrollP = clamp(window.scrollY / Math.max(1, height));
+    const scrollP = centered ? 0 : clamp(window.scrollY / Math.max(1, height));
     world.rotation.y += ((pointer.x * 0.16 + scrollP * 0.55) - world.rotation.y) * 0.05;
     world.rotation.x += ((pointer.y * 0.045) - world.rotation.x) * 0.05;
     world.position.y = side ? -scrollP * 1.4 : 0;

@@ -1,0 +1,40 @@
+.admin-machine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 51%, #1c3458 0%, #0b1730 72%);
+}
+
+/* Keep a static blueprint visible until the first rendered frame, including without WebGL. */
+.admin-machine::before, .admin-machine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.admin-machine::before {
+  background-image: linear-gradient(#acc9fc1a 1px, transparent 1px),
+                    linear-gradient(90deg, #acc9fc1a 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse, black 30%, transparent 77%);
+}
+.admin-machine::after {
+  inset: 10%;
+  background: url('/images/haviss/cmm-bridge-drawing.webp') center / contain no-repeat;
+  filter: invert(1) brightness(2.8) sepia(1) hue-rotate(168deg);
+  mix-blend-mode: screen;
+}
+.admin-machine canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.admin-machine.is-ready canvas { opacity: 1; cursor: grab; }
+.admin-machine.is-ready canvas:active { cursor: grabbing; }
+.admin-machine.is-ready::before, .admin-machine.is-ready::after { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .admin-machine canvas, .admin-machine::before, .admin-machine::after { transition: opacity .4s ease; }
+}
