@@ -75,11 +75,43 @@ function graniteTexture() {
 
 function fixtureTexture() {
   return canvasTexture(512, 368, g => {
-    g.fillStyle = '#1b2230'; g.fillRect(0, 0, 512, 368);
+    g.fillStyle = '#344151'; g.fillRect(0, 0, 512, 368);
     for (let y = 22; y < 368; y += 30) for (let x = 22; x < 512; x += 30) {
       g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fillStyle = '#080b11'; g.fill();
-      g.beginPath(); g.arc(x, y, 6.5, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1.2; g.stroke();
+      g.beginPath(); g.arc(x, y, 6.5, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,.26)'; g.lineWidth = 1.6; g.stroke();
     }
+    // The workpiece stays fixed on the plate even when real-time shadows are off.
+    g.shadowColor = '#030912'; g.shadowBlur = 32;
+    g.fillStyle = '#080d15'; g.fillRect(72, 60, 368, 248);
+  });
+}
+
+function cabinetTexture() {
+  return canvasTexture(384, 128, g => {
+    // Recessed access panels and the overhang of the granite bed.
+    const paint = g.createLinearGradient(0, 0, 0, 128);
+    paint.addColorStop(0, '#101621'); paint.addColorStop(0.35, '#3b4656'); paint.addColorStop(1, '#202b3b');
+    g.fillStyle = paint; g.fillRect(0, 0, 384, 128);
+    for (const x of [20, 192, 364]) {
+      g.fillStyle = '#0c111b'; g.fillRect(x, 4, 2, 120);
+      g.fillStyle = '#465468'; g.fillRect(x + 2, 4, 1, 120);
+    }
+    g.fillStyle = '#0c111b';
+    for (let y = 66; y <= 96; y += 6) g.fillRect(284, y, 56, 3);
+    g.fillStyle = '#101621'; g.fillRect(40, 31, 108, 24);
+    g.fillStyle = '#8397ac'; g.fillRect(44, 36, 58, 3); g.fillRect(44, 43, 38, 3);
+    g.fillStyle = '#f15223'; g.fillRect(124, 36, 18, 6);
+  });
+}
+
+function housingTexture() {
+  return canvasTexture(8, 128, g => {
+    // Soft occlusion at the ends where the housings meet the bridge and pads.
+    const paint = g.createLinearGradient(0, 0, 0, 128);
+    paint.addColorStop(0, '#4d5462'); paint.addColorStop(0.09, '#cedcea');
+    paint.addColorStop(0.35, '#f8fbff'); paint.addColorStop(0.7, '#e8eff8');
+    paint.addColorStop(0.98, '#abb8ca'); paint.addColorStop(1, '#596377');
+    g.fillStyle = paint; g.fillRect(0, 0, 8, 128);
   });
 }
 
@@ -93,9 +125,9 @@ function glowTexture() {
 
 function shadowTexture() {
   return canvasTexture(128, 128, g => {
-    const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-    r.addColorStop(0, 'rgba(0,0,0,.75)'); r.addColorStop(0.55, 'rgba(0,0,0,.35)'); r.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    // A rectangular contact patch follows the footprint, including the corners.
+    g.shadowColor = '#000'; g.shadowBlur = 16;
+    g.fillStyle = '#000'; g.fillRect(28, 28, 72, 72);
   });
 }
 
@@ -118,6 +150,8 @@ function legGeometry(bottom: number, top: number, height: number, depth: number)
   s.moveTo(-bottom / 2, 0); s.lineTo(bottom / 2, 0); s.lineTo(top / 2, height); s.lineTo(-top / 2, height); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 2 });
   g.translate(0, 0, -depth / 2);
+  const { uv, position } = g.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, position.getY(i) / height);
   return g;
 }
 
@@ -275,51 +309,52 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
   const room = new RoomEnvironment();
   const envMap = pmrem.fromScene(room, 0.04).texture;
   scene.environment = envMap;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.72;
 
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 200);
   const target = new THREE.Vector3(0, 1.55, 0);
   camera.position.set(11.4, 9.2, 13.4);
 
   /* lights */
-  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x0a0f18, 0.7));
-  const key = new THREE.DirectionalLight(0xffffff, 2.3);
-  key.position.set(6, 12, 8);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x0a0f18, 0.45));
+  // Rake light across the front to distinguish the beam and column faces.
+  const key = new THREE.DirectionalLight(0xfff8f2, 3.3);
+  key.position.set(-3, 11, 9);
   key.castShadow = !lite;
   key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 7, bottom: -6.5, near: 1, far: 40 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 3;
   key.shadow.camera.updateProjectionMatrix();
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffb59a, 0.9);
-  rim.position.set(-10, 6, -6);
+  const rim = new THREE.DirectionalLight(0xffdfc8, 0.85);
+  rim.position.set(-11, 4, -3);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0x9db8ff, 0.5);
-  fill.position.set(-4, 3, 10);
+  const fill = new THREE.DirectionalLight(0x9db8ff, 0.6);
+  fill.position.set(10, 3, 2);
   scene.add(fill);
-  const back = new THREE.DirectionalLight(0x6f9bff, 0.75);
-  back.position.set(8, 4, -10);
+  const back = new THREE.DirectionalLight(0x87baff, 1.15);
+  back.position.set(4, 4, -10);
   scene.add(back);
 
   /* materials */
-  const textures = [graniteTexture(), fixtureTexture(), shadowTexture(), glowTexture()];
-  const [graniteTex, fixtureTex, shadowTex, glowTex] = textures;
+  const textures = [graniteTexture(), fixtureTexture(), shadowTexture(), glowTexture(), cabinetTexture(), housingTexture()];
+  const [graniteTex, fixtureTex, shadowTex, glowTex, cabinetTex, housingTex] = textures;
   const glowMaterial = (opacity: number) => new THREE.SpriteMaterial({ map: glowTex, color: 0xff6a45, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const mat = {
-    granite: new THREE.MeshStandardMaterial({ color: 0xffffff, map: graniteTex, roughness: 0.82, metalness: 0.02 }),
-    stand: new THREE.MeshStandardMaterial({ color: 0x121821, roughness: 0.75, metalness: 0.25 }),
-    alu: new THREE.MeshStandardMaterial({ color: 0xd8dde5, roughness: 0.3, metalness: 0.72 }),
-    aluLight: new THREE.MeshStandardMaterial({ color: 0xe9edf2, roughness: 0.26, metalness: 0.55 }),
-    aluDark: new THREE.MeshStandardMaterial({ color: 0x8b95a3, roughness: 0.36, metalness: 0.8 }),
+    granite: new THREE.MeshStandardMaterial({ map: graniteTex, color: 0xc8d9ef, roughness: 0.55, metalness: 0.02 }),
+    stand: new THREE.MeshStandardMaterial({ map: cabinetTex, roughness: 0.58, metalness: 0.25 }),
+    alu: new THREE.MeshStandardMaterial({ map: housingTex, color: 0xd9e2ee, roughness: 0.27, metalness: 0.58 }),
+    aluLight: new THREE.MeshStandardMaterial({ color: 0xf0f4fa, roughness: 0.24, metalness: 0.46 }),
+    aluDark: new THREE.MeshStandardMaterial({ color: 0x63748c, roughness: 0.32, metalness: 0.86 }),
     ceramic: new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.22, metalness: 0.04 }),
     black: new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.42, metalness: 0.55 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: 0.1, metalness: 1 }),
-    accent: new THREE.MeshStandardMaterial({ color: ORANGE, emissive: ORANGE, emissiveIntensity: 0.45, roughness: 0.4, metalness: 0.2 }),
+    accent: new THREE.MeshStandardMaterial({ color: ORANGE, emissive: ORANGE, emissiveIntensity: 0.16, roughness: 0.4, metalness: 0.2 }),
     glow: new THREE.MeshBasicMaterial({ color: 0xff6a4a, toneMapped: false }),
     ruby: new THREE.MeshStandardMaterial({ color: 0xff2f55, emissive: 0xff1f45, emissiveIntensity: 0.8, roughness: 0.08, metalness: 0.1 }),
-    part: new THREE.MeshStandardMaterial({ color: 0xc4cbd4, roughness: 0.24, metalness: 0.92 }),
-    partInner: new THREE.MeshStandardMaterial({ color: 0xaab3be, roughness: 0.3, metalness: 0.9, side: THREE.DoubleSide }),
-    fixture: new THREE.MeshStandardMaterial({ color: 0xffffff, map: fixtureTex, roughness: 0.55, metalness: 0.45 }),
+    part: new THREE.MeshStandardMaterial({ color: 0xc8d1dc, roughness: 0.2, metalness: 0.84 }),
+    partInner: new THREE.MeshStandardMaterial({ color: 0xb9c5d4, roughness: 0.22, metalness: 0.86, side: THREE.DoubleSide }),
+    fixture: new THREE.MeshStandardMaterial({ color: 0xd6dfeb, map: fixtureTex, roughness: 0.55, metalness: 0.45 }),
   };
 
   /* scene graph */
@@ -337,17 +372,14 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
   stage.add(blob);
 
   // Stand, granite table, guideway
-  const stand = rbox(5.8, 1.95, 7.6, mat.stand, 0.06);
-  stand.position.y = -1.775;
+  const stand = rbox(5.8, 1.83, 7.6, mat.stand, 0.06);
+  stand.position.y = -1.715;
   stage.add(stand);
   for (const [x, z] of [[-2.55, -3.45], [2.55, -3.45], [-2.55, 3.45], [2.55, 3.45]]) {
     const foot = rbox(0.5, 0.12, 0.5, mat.black, 0.03);
     foot.position.set(x, -2.69, z);
     stage.add(foot);
   }
-  const plaque = rbox(1.6, 0.34, 0.02, mat.accent, 0.01);
-  plaque.position.set(0, -1.2, 3.81);
-  stage.add(plaque);
   const table = rbox(6.6, 0.8, 8.4, mat.granite, 0.05);
   table.position.y = -0.4;
   stage.add(table);
@@ -358,7 +390,10 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
   // Modular fixture plate, locating pins and clamps
   const fixturePlate = rbox(3.9, 0.08, 2.8, mat.fixture, 0.02);
   fixturePlate.position.y = 0.04;
-  stage.add(fixturePlate);
+  const fixtureShadow = blob.clone();
+  fixtureShadow.scale.set(0.63, 1, 0.38);
+  fixtureShadow.position.y = 0.003;
+  stage.add(fixturePlate, fixtureShadow);
   const holes: [number, number][] = [[-1.15, -0.72], [1.15, -0.72], [-1.15, 0.72], [1.15, 0.72]];
   for (const [x, z] of holes) {
     const pin = cylinder(0.085, 0.66, mat.black, 24);
@@ -396,14 +431,16 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
   // Bridge (moves along z), carriage (x), ram (y)
   const bridge = new THREE.Group();
   stage.add(bridge);
-  const legL = new THREE.Mesh(legGeometry(0.72, 0.42, 3.15, 0.8), mat.alu);
+  const legL = new THREE.Mesh(legGeometry(0.72, 0.42, 2.98, 0.8), mat.alu);
   legL.position.x = -2.95;
-  const legR = new THREE.Mesh(legGeometry(0.92, 0.56, 3.15, 1.0), mat.alu);
+  const legR = new THREE.Mesh(legGeometry(0.92, 0.56, 2.98, 1.0), mat.alu);
   legR.position.x = 2.95;
-  for (const leg of [legL, legR]) { leg.castShadow = leg.receiveShadow = true; bridge.add(leg); }
-  for (const x of [-2.95, 2.95]) {
-    const pad = rbox(0.86, 0.1, 1.12, mat.black, 0.02);
-    pad.position.set(x, 0.05, 0);
+  for (const leg of [legL, legR]) {
+    leg.position.y = 0.185;
+    leg.castShadow = leg.receiveShadow = true;
+    bridge.add(leg);
+    const pad = rbox(leg === legL ? 0.86 : 1.0, 0.16, 1.12, mat.black, 0.02);
+    pad.position.set(leg.position.x, 0.08, 0);
     bridge.add(pad);
   }
   const beam = rbox(6.75, 0.62, 0.8, mat.aluLight, 0.05);
@@ -569,18 +606,19 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
 
   /* sizing and framing */
   let width = 1, height = 1;
+  let side = false;
   const frameCamera = () => {
     width = Math.max(1, canvas.clientWidth || host.clientWidth); height = Math.max(1, canvas.clientHeight || host.clientHeight);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Full-height canvas: the machine stands to the right of the copy. On narrow screens the canvas is
     // its own band under the buttons and the machine is centred in it, sized to fit both ways.
-    const side = height >= host.clientHeight * 0.9 && camera.aspect >= 1.2;
-    const distance = side ? 25 * Math.max(1, 1.75 / camera.aspect) : Math.max(25 / camera.aspect, 21);
+    side = height >= host.clientHeight * 0.9 && camera.aspect >= 1.2;
+    const distance = side ? 26.25 * Math.max(1, 1.75 / camera.aspect) : Math.max(25 / camera.aspect, 27.5);
     const dir = camera.position.clone().sub(target).normalize();
     camera.position.copy(target).addScaledVector(dir, distance);
-    if (side) camera.setViewOffset(width, height, -width * 0.2, height * 0.025, width, height);
-    else camera.setViewOffset(width, height, 0, height * 0.07, width, height);
+    if (side) camera.setViewOffset(width, height, -width * 0.2, height * 0.05, width, height);
+    else camera.setViewOffset(width, height, 0, -height * 0.02, width, height);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
   };
@@ -679,7 +717,7 @@ export function mountHeroScene(opts: HeroSceneOptions): () => void {
     const scrollP = clamp(window.scrollY / Math.max(1, height));
     world.rotation.y += ((pointer.x * 0.16 + scrollP * 0.55) - world.rotation.y) * 0.05;
     world.rotation.x += ((pointer.y * 0.045) - world.rotation.x) * 0.05;
-    world.position.y = -scrollP * 1.4;
+    world.position.y = side ? -scrollP * 1.4 : 0;
 
     // Machine motion.
     if (holding > 0) {

@@ -25,7 +25,7 @@ const REVEAL_SELECTORS = [
   '.footer-main > div', '.footer-brands',
 ].join(',');
 
-const STAGGER_MS = 70;
+const STAGGER_MS = 40;
 const MAX_STAGGER = 6;
 
 function prepare(observer: IntersectionObserver) {

@@ -17,8 +17,8 @@ function Breadcrumb({ current, parent }: { current: string; parent?: { title: st
   return <nav className="breadcrumb inner-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={13}/>{parent && <><Link to={parent.path}>{parent.title}</Link><ChevronRight size={13}/></>}<span aria-current="page">{current}</span></nav>;
 }
 
-function PageHero({ eyebrow, title, description, current, image, imageAlt, parent, children, gizmo = true }: { gizmo?: boolean; eyebrow: string; title: string; description?: string; current: string; image?: string; imageAlt?: string; parent?: {title: string; path: string}; children?: ReactNode }) {
-  return <section className={`page-hero inner-hero ${image ? 'inner-hero-image' : ''}`}>
+function PageHero({ eyebrow, title, description, current, image, imageAlt, parent, children, gizmo = true, variant }: { gizmo?: boolean; variant?: 'service' | 'contact'; eyebrow: string; title: string; description?: string; current: string; image?: string; imageAlt?: string; parent?: {title: string; path: string}; children?: ReactNode }) {
+  return <section className={`page-hero inner-hero ${image ? 'inner-hero-image' : ''} ${variant ? 'inner-hero-' + variant : ''}`}>
     {image && <img className="inner-hero-photo" src={image} alt={imageAlt || ''} {...{fetchpriority:'high'}}/>}
     <div className="inner-hero-overlay"/>
     <div className="container inner-hero-content"><Breadcrumb current={current} parent={parent}/><p className="eyebrow"><span/>{eyebrow}</p><h1>{title}</h1>{description && <p className="inner-hero-description">{description}</p>}{children && <div className="inner-hero-actions">{children}</div>}</div>
@@ -70,9 +70,27 @@ function BrandChips({ label = 'CMM SERVICES' }: { label?: string }) {
   return <div className="brand-chips">{brands.map(b => <Link key={b.slug} to={`/cmm-brands/${b.slug}`}><span>{b.name}<small>{label}</small></span><ArrowUpRight size={17}/></Link>)}</div>;
 }
 
-function ServiceFocus({ service }: { service: Service }) {
+function ServiceSpecs({ specs }: { specs: NonNullable<Service['specs']> }) {
+  return <div className="service-specs" id="service-specs">
+    <dl className="container">
+      {specs.map((spec, index) => {
+        const Icon = [Ruler, Target, FileCheck2, ShieldCheck][index] || Check;
+        return <div key={spec.label}>
+          <dt><Icon size={18} aria-hidden="true"/>{spec.label}</dt>
+          <dd>{spec.value}</dd>
+        </div>;
+      })}
+    </dl>
+  </div>;
+}
+
+function ServiceFocus({ service, figure }: { service: Service; figure?: Figure }) {
   if (service.slug === 'cmm-retrofit') return <div className="technical-system"><div className="technical-system-center"><Crosshair size={38}/><strong>Your existing CMM</strong><span>ASSESS · RETROFIT · CALIBRATE</span></div><div className="technical-system-nodes">{['New controller', 'Scales & reader heads', 'Probe head & probe', 'Software & computer'].map((text, index) => <div key={text}><span>0{index + 1}</span>{text}</div>)}</div><p>The granite table and bridge are retained; the electronics and software are renewed.</p></div>;
-  if (service.slug === 'cmm-calibration' || service.slug === 'cmm-inspection') return <div className="performance-panel"><p className="eyebrow">{service.slug === 'cmm-calibration' ? 'CALIBRATION AT A GLANCE' : 'OUR INSPECTION CMM'}</p>{(service.specs || []).map((spec, index) => { const Icon = [Ruler, Target, FileCheck2, ShieldCheck][index] || Check; return <div key={spec.label}><Icon/><h3>{spec.value}</h3><p>{spec.label}</p></div>; })}</div>;
+  if (figure) return <figure className={`service-figure service-figure-${service.slug}`}>
+    <img src={figure.src} alt={figure.alt} loading="lazy"/>
+    {figure.caption && <figcaption>{figure.caption}</figcaption>}
+  </figure>;
+  if (service.slug === 'cmm-calibration' || service.slug === 'cmm-inspection') return null;
   if (service.slug === 'cmm-service') return <div className="diagnostic-panel"><p className="eyebrow">FROM SYMPTOM TO SOLUTION</p>{['Record the fault and machine history', 'Diagnose the root cause', 'Repair or replace the faulty parts', 'Check, qualify and calibrate if required'].map((text, index) => <div key={text}><span>0{index + 1}</span><h3>{text}</h3>{index < 3 && <ChevronDown size={18}/>}</div>)}</div>;
   if (service.slug === 'cmm-relocation') return <div className="diagnostic-panel"><p className="eyebrow">A PLANNED CMM MOVE</p>{['Survey the machine and both sites', 'Secure axes, bearings and probing', 'Shift, position and level the CMM', 'Verify and calibrate before use'].map((text, index) => <div key={text}><span>0{index + 1}</span><h3>{text}</h3>{index < 3 && <ChevronDown size={18}/>}</div>)}</div>;
   if (service.slug === 'cmm-software-upgrade') return <div className="compatibility-panel"><p className="eyebrow">PLAN THE COMPLETE TRANSITION</p><h3>Hardware → software → people</h3>{[['Machine interface', 'Controller and probing compatibility'], ['Inspection routines', 'Conversion and revalidation'], ['CAD & reporting', 'CAD import, CAD teach and graphical reports'], ['Operators', 'Hands-on software training']].map(([a,b]) => <div key={a}><strong>{a}</strong><span>{b}</span></div>)}</div>;
@@ -81,17 +99,55 @@ function ServiceFocus({ service }: { service: Service }) {
 
 export function ServiceDetail() {
   const { slug } = useParams();
-  const { services } = useSiteContent();
+  const { services, company } = useSiteContent();
   const service = services.find(item => item.slug === slug);
   if (!service) return <NotFound/>;
-  const galleryTitle: Record<string, string> = { 'cmm-software-upgrade': 'The software we install.', 'cmm-inspection': 'Our CMM inspection centre.', 'cmm-calibration': 'Calibration, documented.', 'cmm-retrofit': 'What a retrofit renews.' };
+  const galleryTitle: Record<string, string> = { 'cmm-software-upgrade': 'The software we install.', 'cmm-retrofit': 'What a retrofit renews.' };
+  const isRepair = service.slug === 'cmm-service';
+  const hasSpecs = Boolean(service.specs?.length);
+  const overviewPhoto = hasSpecs ? service.gallery?.find(photo => photo.src !== service.image) : undefined;
+  const gallery = service.gallery?.filter(photo => photo !== overviewPhoto && (!hasSpecs || photo.src !== service.image));
   return <>
-    <PageHero current={service.shortTitle} parent={{title:'Services',path:'/services'}} eyebrow={service.eyebrow} title={service.headline} description={service.summary} image={service.image} imageAlt={service.imageAlt}><Link className="button button-primary" to={quoteLink(service.enquiryService)}>Request a quote <ArrowUpRight size={17}/></Link><a className="button inner-button-light" href="#service-scope">Explore the service <ArrowRight size={17}/></a></PageHero>
-    <section className="section"><div className="container service-overview"><div><p className="eyebrow">{service.title.toUpperCase()} · CHENNAI, INDIA</p><h2>{service.title}.</h2><div className="prose"><p>{service.overview}</p>{serviceSearchIntro[service.slug] && <p>{serviceSearchIntro[service.slug]}</p>}</div><ul className="benefit-list">{service.benefits.map(item => <li key={item}><Check size={17}/><span>{item}</span></li>)}</ul></div><ServiceFocus service={service}/></div></section>
+    <PageHero variant="service" gizmo={false} current={service.shortTitle} parent={{title:'Services',path:'/services'}}
+      eyebrow={service.eyebrow} title={service.headline} description={service.summary} image={service.image} imageAlt={service.imageAlt}>
+      <Link className="button button-primary" to={quoteLink(service.enquiryService)}>Request a quote <ArrowUpRight size={17}/></Link>
+      {isRepair
+        ? <a className="button inner-button-light" href={company.phoneHref}><Phone size={17}/>Call for repair</a>
+        : <a className="button inner-button-light" href={hasSpecs ? '#service-specs' : '#service-scope'}>
+            {hasSpecs ? 'View specs' : 'View scope'} <ChevronDown size={17}/>
+          </a>}
+    </PageHero>
+    {service.specs && hasSpecs && <ServiceSpecs specs={service.specs}/>}
+    <section className="section">
+      <div className="container service-overview">
+        <div>
+          <p className="eyebrow">HAVISS · CHENNAI, INDIA</p>
+          <h2>{service.title}</h2>
+          <div className="prose"><p>{service.overview}</p></div>
+          <ul className="benefit-list">{service.benefits.map(item => <li key={item}><Check size={17}/><span>{item}</span></li>)}</ul>
+        </div>
+        <ServiceFocus service={service} figure={overviewPhoto}/>
+      </div>
+    </section>
     <section className={`section inner-soft scope-section scope-${service.slug}`} id="service-scope"><div className="container"><SectionHeading eyebrow="SCOPE OF SUPPORT" title={`What our ${service.keyword} covers.`}/><div className="scope-grid">{service.scope.map((scope,index) => <article key={scope.title}><span className="scope-number">0{index + 1}</span><h3>{scope.title}</h3><p>{scope.description}</p></article>)}</div></div></section>
-    {service.gallery && <section className="section"><div className="container"><SectionHeading eyebrow="FROM OUR WORK" title={galleryTitle[service.slug] || 'From our work.'}/><Gallery items={service.gallery}/></div></section>}
+    {gallery && gallery.length > 0 && <section className="section"><div className="container"><SectionHeading eyebrow="FROM OUR WORK" title={galleryTitle[service.slug] || 'From our work.'}/><Gallery items={gallery}/></div></section>}
     {service.lists && <section className="section inner-soft"><div className="container"><SectionHeading eyebrow={service.slug === 'cmm-retrofit' ? 'MACHINES WE RETROFIT' : 'SOFTWARE OPTIONS'} title={service.slug === 'cmm-retrofit' ? 'Manual and DCC CMM retrofits.' : 'CMM Manager and Metrolog X4.'}/><ListColumns groups={service.lists}/></div></section>}
-    <section className="section"><div className="container inner-split applications-split"><div className="inner-editorial-image"><img src={service.gallery?.[0]?.src || '/images/cmm-probe.webp'} alt={service.gallery?.[0]?.alt || 'Coordinate measurement equipment and precision probing'} loading="lazy"/></div><div><p className="eyebrow">TYPICAL REQUIREMENTS</p><h2>Where this service can help.</h2><ul className="application-list">{service.applications.map((application,index) => <li key={application}><span>0{index+1}</span>{application}<ArrowUpRight size={16}/></li>)}</ul><p className="small-note">The final scope is based on your equipment, component and confirmed requirements.</p></div></div></section>
+    <section className="section">
+      <div className="container inner-split applications-split">
+        <div>
+          <p className="eyebrow">TYPICAL REQUIREMENTS</p>
+          <h2>Where this service can help</h2>
+          {serviceSearchIntro[service.slug] && <div className="prose"><p>{serviceSearchIntro[service.slug]}</p></div>}
+          {isRepair && <a className="text-link" href={company.phoneHref}><Phone size={17}/> {company.phone}</a>}
+        </div>
+        <div>
+          <ul className="application-list">
+            {service.applications.map((application,index) => <li key={application}><span>0{index+1}</span>{application}</li>)}
+          </ul>
+          <p className="small-note">The final scope is based on your equipment, component and confirmed requirements.</p>
+        </div>
+      </div>
+    </section>
     <section className="section inner-soft"><div className="container"><SectionHeading eyebrow={`${service.keyword.toUpperCase()} BY BRAND`} title={`${service.keyword} for all CMM brands.`}/><BrandChips label={service.keyword.toUpperCase()}/></div></section>
     <section className="section"><div className="container faq-layout"><SectionHeading eyebrow="COMMON QUESTIONS" title="A little more clarity."/><div className="faq-list">{service.faqs.map(faq => <details key={faq.question}><summary>{faq.question}<Plus size={18}/></summary><p>{faq.answer}</p></details>)}</div></div></section>
     <section className="section inner-soft"><div className="container"><SectionHeading eyebrow="CONNECTED CAPABILITIES" title="Support beyond a single service."/><div className="related-grid">{services.filter(item => item.slug !== service.slug).slice(0,3).map(item => <Link to={`/services/${item.slug}`} key={item.slug}><span>{item.number}</span><h3>{item.title}</h3><p>{item.summary}</p><ArrowUpRight size={22}/></Link>)}</div></div></section>
@@ -210,16 +266,55 @@ export function ResourceDetail() {
 
 export function Contact() {
   const {company}=useSiteContent();
-  return <><PageHero current="Contact Us" eyebrow="LET’S TALK METROLOGY" title="A good solution starts with a conversation." description="Connect with Haviss in Chennai to discuss your machine, inspection or training requirement."/>
-    <section className="section"><div className="container"><div className={company.email?"contact-direct-grid":"contact-direct-grid contact-direct-single"}><a href={company.phoneHref}><Phone size={24}/><span>CALL OUR TEAM</span><strong>{company.phone}</strong><ArrowUpRight size={20}/></a>{company.email&&<a href={`mailto:${company.email}`}><Mail size={24}/><span>EMAIL YOUR REQUIREMENT</span><strong>{company.email}</strong><ArrowUpRight size={20}/></a>}</div><div className="address-grid"><article><div><MapPin size={23}/><span>01 / REGISTERED OFFICE</span></div><h2>Manali New Town</h2><address>{company.registeredOffice}</address><a href={company.mapsOffice} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article><article><div><MapPin size={23}/><span>02 / WORKS</span></div><h2>Padi, Chennai</h2><address>{company.works}</address><a href={company.mapsWorks} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article><article><div><MapPin size={23}/><span>03 / THIRUMUDIVAKKAM</span></div><h2>Thirumudivakkam, Chennai</h2><address>{company.branch}</address><a href={company.mapsBranch} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article></div></div></section>
-    <section className="section inner-soft"><div className="container enquiry-page-layout"><div><p className="eyebrow">SEND AN ENQUIRY</p><h2>What can we help you measure, maintain or improve?</h2><p>Tell us about the requirement and include your machine details where relevant. For a detailed service or equipment quotation, you can also use our dedicated quotation form.</p><Link className="text-link" to="/request-quote">Request a quotation <ArrowRight size={17}/></Link><br/><Link className="text-link" to="/cmm-services-chennai">CMM services in Chennai <ArrowRight size={17}/></Link><div className="enquiry-note"><FileCheck2 size={22}/><p>For an inspection enquiry, include the drawing revision, relevant dimensions and your preferred report requirements.</p></div></div><EnquiryForm compact/></div></section>
+  return <>
+    <PageHero variant="contact" gizmo={false} current="Contact Us" eyebrow="CHENNAI, INDIA" title="Contact Haviss">
+      <a className="button button-primary" href="#contact-enquiry">Enquire online <ChevronDown size={17}/></a>
+      <Link className="button inner-button-light" to="/request-quote">Request a quote <ArrowUpRight size={17}/></Link>
+    </PageHero>
+    <section className="section contact-locations"><div className="container"><div className={company.email?"contact-direct-grid":"contact-direct-grid contact-direct-single"}><a href={company.phoneHref}><Phone size={24}/><span>CALL OUR TEAM</span><strong>{company.phone}</strong><ArrowUpRight size={20}/></a>{company.email&&<a href={`mailto:${company.email}`}><Mail size={24}/><span>EMAIL YOUR REQUIREMENT</span><strong>{company.email}</strong><ArrowUpRight size={20}/></a>}</div><div className="address-grid"><article><div><MapPin size={23}/><span>01 / REGISTERED OFFICE</span></div><h2>Manali New Town</h2><address>{company.registeredOffice}</address><a href={company.mapsOffice} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article><article><div><MapPin size={23}/><span>02 / WORKS</span></div><h2>Padi, Chennai</h2><address>{company.works}</address><a href={company.mapsWorks} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article><article><div><MapPin size={23}/><span>03 / THIRUMUDIVAKKAM</span></div><h2>Thirumudivakkam, Chennai</h2><address>{company.branch}</address><a href={company.mapsBranch} target="_blank" rel="noopener noreferrer" className="text-link">Open directions <ArrowUpRight size={17}/></a></article></div></div></section>
+    <section className="section inner-soft" id="contact-enquiry">
+      <div className="container enquiry-page-layout">
+        <div>
+          <p className="eyebrow">SEND AN ENQUIRY</p>
+          <h2>How can we help?</h2>
+          <p>Tell us about your equipment, the part you need measured or the training you’re looking for.</p>
+          <Link className="text-link" to="/cmm-services-chennai">CMM services in Chennai <ArrowRight size={17}/></Link>
+          <div className="enquiry-note"><FileCheck2 size={22}/><p>For inspection enquiries, include the drawing revision, relevant dimensions and the report you need.</p></div>
+        </div>
+        <EnquiryForm compact/>
+      </div>
+    </section>
   </>;
 }
 
 export function RequestQuote() {
   const [params]=useSearchParams();
   const {company}=useSiteContent();
-  return <><PageHero current="Request a Quote" eyebrow="YOUR NEXT MEASUREMENT SOLUTION" title="Tell us what you need. Let’s work through it." description="Share the details that will help our team understand your equipment, application and priorities."/><section className="section"><div className="container enquiry-page-layout"><aside className="quote-aside"><p className="eyebrow">REQUEST A QUOTATION</p><h2>A clear brief makes a useful starting point.</h2><p>Tell us about your machine, component or training needs. Discuss any useful drawings or photographs with our team before sharing them.</p><ol className="quote-steps"><li><span>01</span><div><h3>Share your requirement</h3><p>Describe the equipment or inspection challenge.</p></div></li><li><span>02</span><div><h3>Review the details</h3><p>We may need further technical information to assess the scope.</p></div></li><li><span>03</span><div><h3>Discuss the next step</h3><p>Agree the appropriate technical and commercial conversation.</p></div></li></ol><div className="quote-direct"><span>Prefer to speak directly?</span><a href={company.phoneHref}><Phone size={18}/>{company.phone}</a>{company.email&&<a href={`mailto:${company.email}`}><Mail size={18}/>{company.email}</a>}</div></aside><EnquiryForm service={params.get('service')||undefined} product={params.get('product')||undefined}/></div></section></>;
+  return <section className="quote-page inner-soft">
+    <div className="container quote-layout">
+      <header className="quote-heading">
+        <Breadcrumb current="Request a Quote"/>
+        <h1>Request a quote</h1>
+        <p>Tell us which machine, part or training you need help with.</p>
+      </header>
+      <div id="quote-form">
+        <EnquiryForm service={params.get('service')||undefined} product={params.get('product')||undefined}/>
+      </div>
+      <aside className="quote-aside">
+        <h2>What to include</h2>
+        <ul className="quote-steps">
+          <li><Wrench size={20}/><div><h3>Service or repair</h3><p>Include the machine make, model and any alarm messages.</p></div></li>
+          <li><Ruler size={20}/><div><h3>Part inspection</h3><p>Share the part dimensions, tolerances and report requirements.</p></div></li>
+          <li><GraduationCap size={20}/><div><h3>Training</h3><p>Tell us how many people need training and their experience with CMMs.</p></div></li>
+        </ul>
+        <div className="quote-direct">
+          <span>Prefer to speak directly?</span>
+          <a href={company.phoneHref}><Phone size={18}/>{company.phone}</a>
+          {company.email && <a href={`mailto:${company.email}`}><Mail size={18}/>{company.email}</a>}
+        </div>
+      </aside>
+    </div>
+  </section>;
 }
 
 export function Privacy() {

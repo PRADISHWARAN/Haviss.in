@@ -95,7 +95,7 @@ export default function Hero3D() {
     <div ref={wrap} className={`hero-3d is-${mode}`} aria-hidden="true">
       <canvas ref={canvas} className="hero-3d-canvas" />
       <div className="hero-hud">
-        <div className="hud-title"><span className="hud-dot" />LIVE PROBING · DCC CMM</div>
+        <div className="hud-title"><span className="hud-dot" />DCC CMM · SIMULATION</div>
         <div className="hud-axes">
           <div><span>X</span><b ref={hx}> 000.000</b><i>mm</i></div>
           <div><span>Y</span><b ref={hy}> 000.000</b><i>mm</i></div>

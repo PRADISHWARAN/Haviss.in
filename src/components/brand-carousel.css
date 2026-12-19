@@ -1,0 +1,135 @@
+.brand-carousel-section.section {
+  padding-block: clamp(44px, 5vw, 76px);
+}
+.brand-carousel-section .brand-carousel-head {
+  gap: 16px 36px;
+  margin-bottom: clamp(24px, 3.4vw, 48px);
+}
+.brand-carousel-head .eyebrow:first-child { margin-bottom: 16px; }
+.brand-carousel-section .brand-carousel-head h2 { text-wrap: balance; }
+.brand-carousel-head h2 .muted-heading { color: #a2b4ce; }
+.brand-carousel-section .brand-carousel-head p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #bfccdf;
+  margin-bottom: 8px;
+}
+.brand-carousel-section .text-link:hover { color: #ffa88f; }
+
+.brand-carousel-section .brand-carousel {
+  --card-width: clamp(202px, 58vw, 348px);
+  --card-height: clamp(244px, 44vw, 300px);
+  --spread: min(15vw, 192px);
+  height: var(--card-height);
+  max-width: 1140px;
+  margin-inline: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.brand-carousel-stage .brand-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  margin: calc(var(--card-height) / -2) 0 0 calc(var(--card-width) / -2);
+  transform:
+    translate3d(calc(var(--offset) * var(--spread)), 0, calc(var(--depth) * -96px))
+    rotateY(calc(var(--offset) * -15deg))
+    scale(calc(1 - var(--depth) * .075));
+  background: #0b1930;
+  border-color: #ffffff29;
+  box-shadow: 0 16px 34px -14px #0009;
+  cursor: pointer;
+}
+/* Dim just the images so the stacked cards never show through each other. */
+.brand-carousel-stage .brand-card:not(.is-far) { opacity: 1; }
+.brand-carousel-stage .brand-card.is-far { visibility: hidden; }
+.brand-carousel-stage .brand-card img,
+.brand-carousel-stage .brand-card-fallback {
+  height: 100%;
+  opacity: calc(1 - var(--depth) * .35);
+  transition: opacity .4s;
+}
+.brand-carousel-stage img[src$="brand-hexagon-global.webp"] { object-position: 88% center; }
+.brand-carousel-stage .brand-card-body {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 58px 62px 20px 20px;
+  background: linear-gradient(transparent, #061125e6 62%, #071226);
+  gap: 4px;
+}
+.brand-carousel-stage .brand-card-body strong { line-height: 1.2; }
+.brand-carousel-stage .brand-card-body small { font-size: 10px; color: #d6dfef; }
+.brand-carousel-stage .brand-card-arrow { top: auto; right: 18px; bottom: 24px; }
+.brand-carousel-stage .brand-card:not(.is-active) :is(.brand-card-body, .brand-card-arrow) {
+  opacity: 0;
+}
+.brand-carousel-stage .brand-card:focus-visible {
+  outline: 3px solid #ff987c;
+  outline-offset: 4px;
+}
+.brand-carousel-section .brand-carousel-nav {
+  background: #0a172ded;
+  border-color: #ffffff63;
+}
+.brand-carousel-section .brand-carousel-nav:hover { background: #b63517; }
+
+.brand-carousel-section .brand-carousel-dots {
+  gap: 0;
+  align-items: center;
+  margin: 18px auto 0;
+}
+.brand-carousel-dots button.brand-carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 4px;
+}
+.brand-carousel-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 5px;
+  background: #8193ae;
+  transition: width .25s, background-color .25s;
+}
+.brand-carousel-dot:hover::before { background: #fff; }
+.brand-carousel-dot.is-active::before { width: 18px; background: #ff7a54; }
+.brand-carousel-toggle {
+  display: grid;
+  place-items: center;
+  margin-left: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #fff;
+  border: 1px solid #ffffff63;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.brand-carousel-toggle:hover { background: #ffffff22; }
+.brand-carousel-toggle:focus-visible { outline: 2px solid #ff987c; outline-offset: 2px; }
+.brand-carousel-section .brand-carousel-active {
+  margin: 6px auto 0;
+  font-size: 13px;
+  color: #bdcada;
+  text-wrap: balance;
+}
+
+@media (max-width: 620px) {
+  .brand-carousel-section .brand-carousel { --spread: calc(20vw + 32px); }
+  .brand-carousel-section .brand-carousel-prev { left: -8px; }
+  .brand-carousel-section .brand-carousel-next { right: -8px; }
+  .brand-carousel-stage .brand-card-body { padding: 56px 50px 17px 14px; }
+  .brand-carousel-stage .brand-card-arrow { right: 12px; bottom: 18px; width: 30px; height: 30px; }
+  .brand-carousel-stage .brand-card-body small { font-size: 9px; }
+  .brand-carousel-section .brand-carousel-dots { margin-inline: calc(50% - 50vw); }
+  .brand-carousel-section .brand-carousel-active { min-height: 3.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-carousel-stage .brand-card img,
+  .brand-carousel-stage .brand-card-fallback,
+  .brand-carousel-dot::before { transition: none; }
+}

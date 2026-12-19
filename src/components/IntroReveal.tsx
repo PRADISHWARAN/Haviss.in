@@ -1,51 +1,36 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-/*
- * Cinematic intro reveal — plays once per session on the very first visit.
- *
- * A CMM-style scan builds the HAVISS wordmark:
- *   1. X / Y / Z measurement axes draw across the screen
- *   2. A probe ball traces the word HAVISS letter by letter
- *   3. The subtitle fades in underneath
- *   4. The whole scene lifts into depth and fades, handing over to the page
- *
- * First impression is "this is a 3D metrology company" — no copy required.
- *
- * Skippable with a tap/click/Enter, respects prefers-reduced-motion
- * (dismisses immediately in that case), and does not block search-engine
- * crawlers since React hydrates after the HTML is served.
- */
+// A short, once-per-session welcome for desktop visitors entering through Home.
 const SESSION_KEY = 'haviss-intro-shown';
-const TOTAL_MS = 2800;
+const TOTAL_MS = 1150;
 
 function shouldShow(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || window.location.pathname !== '/' || window.location.hash) return false;
   try { if (sessionStorage.getItem(SESSION_KEY) === '1') return false; } catch { /* no storage */ }
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches) return false;
   return true;
 }
 
 export default function IntroReveal() {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(shouldShow);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (!shouldShow()) return;
-    setActive(true);
-    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* ignore */ }
-    const leave = window.setTimeout(() => setLeaving(true), TOTAL_MS - 420);
-    const unmount = window.setTimeout(() => setActive(false), TOTAL_MS);
-    return () => { window.clearTimeout(leave); window.clearTimeout(unmount); };
-  }, []);
-
-  useEffect(() => {
     if (!active) return;
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* no storage */ }
+    const dismiss = () => setActive(false);
     document.documentElement.classList.add('intro-reveal-open');
-    return () => document.documentElement.classList.remove('intro-reveal-open');
+    const leave = window.setTimeout(() => setLeaving(true), TOTAL_MS - 260);
+    const unmount = window.setTimeout(dismiss, TOTAL_MS);
+    window.addEventListener('keydown', dismiss);
+    return () => {
+      window.clearTimeout(leave);
+      window.clearTimeout(unmount);
+      window.removeEventListener('keydown', dismiss);
+      document.documentElement.classList.remove('intro-reveal-open');
+    };
   }, [active]);
-
-  const skip = () => { setLeaving(true); window.setTimeout(() => setActive(false), 320); };
 
   if (!active) return null;
 
@@ -54,9 +39,7 @@ export default function IntroReveal() {
       className={`intro-reveal${leaving ? ' is-leaving' : ''}`}
       role="status"
       aria-label="Loading HAVISS"
-      onClick={skip}
-      onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') skip(); }}
-      tabIndex={-1}
+      onClick={() => setActive(false)}
     >
       {/* Grid background that drifts like a graticule */}
       <div className="intro-grid-bg" aria-hidden="true"/>
@@ -78,7 +61,7 @@ export default function IntroReveal() {
       <div className="intro-wordmark">
         <strong>
           {['H','A','V','I','S','S'].map((ch, i) => (
-            <span key={i} style={{ animationDelay: `${520 + i * 110}ms` }}>{ch}</span>
+            <span key={i} style={{ animationDelay: `${90 + i * 53}ms` }}>{ch}</span>
           ))}
         </strong>
         <small>3D&nbsp;METROLOGY&nbsp;SOLUTIONS</small>
@@ -89,7 +72,7 @@ export default function IntroReveal() {
         <span className="intro-hud-dot"/>SCAN · AXIS ALIGN · READY
       </div>
 
-      <div className="intro-skip" aria-hidden="true">Tap to skip</div>
+      <div className="intro-skip" aria-hidden="true">Click to skip</div>
     </div>,
     document.body,
   );

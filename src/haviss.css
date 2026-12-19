@@ -50,14 +50,14 @@
 .list-columns article{border-top:3px solid var(--blue);padding:24px 0 0}
 .list-columns h3{font-size:19px;margin-bottom:16px}
 .list-columns ul{list-style:none;margin:0;padding:0}
-.list-columns li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;color:#32445e}
+.list-columns li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--ink-body)}
 .list-columns li svg{color:var(--blue);margin-top:3px}
 
 /* Data tables (fixture kit) */
 .data-table-wrap{overflow-x:auto;border:1px solid var(--border);background:#fff}
 .data-table{width:100%;border-collapse:collapse;font-size:13px}
 .data-table th{text-align:left;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--slate);background:var(--light);padding:12px 16px;border-bottom:1px solid var(--border)}
-.data-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:#32445e}
+.data-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--ink-body)}
 .data-table tr:last-child td{border-bottom:0}
 .data-table td:first-child{font-family:ui-monospace,monospace;font-size:12px;color:var(--navy);font-weight:600}
 .tables-split{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:start}

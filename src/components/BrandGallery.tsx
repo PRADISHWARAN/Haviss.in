@@ -39,7 +39,8 @@ export default function BrandGallery({ brand, photos }: Props) {
               type="button"
               ref={el => { triggers.current[index] = el; }}
               className="gallery-tile"
-              aria-label={`${photo.alt} — open photograph ${index + 1} of ${photos.length}`}
+              aria-label={`${photo.caption || photo.alt} Open photograph ${index + 1} of ${photos.length}`}
+              aria-haspopup="dialog"
               onClick={() => open(index)}
             >
               <img src={photo.thumb || photo.src} alt={photo.alt} loading="lazy"/>

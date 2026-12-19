@@ -34,7 +34,7 @@ html.is-page-transitioning .page-3d{will-change:transform,opacity}
 /* ---------- Seamless hand-over from prerendered HTML ----------
  * React rebuilds the prerendered DOM; --boot-elapsed (set in main.tsx) continues the entrance
  * animations from where they already are instead of replaying them. */
-@keyframes rise-3d{from{opacity:0;transform:perspective(900px) translate3d(0,46px,-120px) rotateX(32deg)}to{opacity:1;transform:none}}
+@keyframes rise-3d{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
 .hero-photo,.inner-hero-photo{animation-delay:calc(0ms - var(--boot-elapsed,0ms))}
 .hero-content>*{animation-name:rise-3d;transform-origin:50% 100%}
 .hero-content>:nth-child(1){animation-delay:calc(100ms - var(--boot-elapsed,0ms))}

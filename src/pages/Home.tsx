@@ -1,34 +1,141 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, Crosshair, Layers3, ScanLine, Wrench, GraduationCap, Check, Settings2, Car, Plane, Cog, Component, HeartPulse, BookOpen, Cpu, Ruler, ShieldCheck, Truck, Repeat2, Box, MapPin } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, ChevronLeft, ChevronRight, MapPin, Cpu, Truck, GraduationCap, ShieldCheck, Box, Crosshair, Repeat2 } from 'lucide-react';
 import { useSiteContent } from '../lib/content-context';
-import { industries, serviceExtras, inspectionCentre, fixtureAdvantages, fixtureGallery } from '../data/content';
+import { inspectionCentre, fixtureGallery } from '../data/content';
 import { FinalCTA } from '../components/Layout';
 import Hero3D from '../components/Hero3D';
 import StatsStrip from '../components/StatsStrip';
 import BrandCarousel from '../components/BrandCarousel';
 
-const serviceIcons = [Settings2, Cpu, Wrench, Ruler, ShieldCheck, Truck, ScanLine, GraduationCap, Repeat2];
-const industryIcons = [Car, Plane, Cog, Component, HeartPulse, BookOpen];
+const featured = ['cmm-service', 'cmm-retrofit', 'cmm-calibration'];
+const serviceLinks = [
+  { to: '/services/cmm-software-upgrade', label: 'Software upgrades', Icon: Cpu },
+  { to: '/services/cmm-amc', label: 'Maintenance contracts', Icon: ShieldCheck },
+  { to: '/services/cmm-relocation', label: 'Machine relocation', Icon: Truck },
+  { to: '/training', label: 'CMM training', Icon: GraduationCap },
+];
+const equipmentLinks = [
+  { to: '/products/used-cmm', label: 'Buy or sell a used CMM', Icon: Repeat2 },
+  { to: '/products/accessories', label: 'Probes, styli and spares', Icon: Crosshair },
+  { to: '/products/consultation', label: 'CMM selection advice', Icon: Box },
+];
+
+function HomeLinks({ items }: { items: typeof serviceLinks }) {
+  return <div className="home-links">
+    {items.map(({ to, label, Icon }) => <Link key={to} to={to}>
+      <Icon size={21} strokeWidth={1.65}/>{label}<ArrowUpRight size={17}/>
+    </Link>)}
+  </div>;
+}
+
+function Fixtures() {
+  const [index, setIndex] = useState(0);
+  const photo = fixtureGallery[index];
+  const count = fixtureGallery.length;
+  return <section className="section home-fixtures">
+    <div className="container">
+      <div className="fixture-showcase">
+        <div>
+          <span className="eyebrow"><span/>HAVISS MODULAR FIXTURES</span>
+          <h2>Hold the part steady. Keep the probe path clear.</h2>
+          <p>Build a repeatable setup with M8 base plates, stand-offs and clamps. See how the system holds a small component or an entire automotive body panel.</p>
+          <Link className="button button-primary" to="/products/modular-fixtures">Explore fixture kits <ArrowUpRight size={18}/></Link>
+        </div>
+        <figure className="fixture-photos" aria-label="Haviss fixture applications">
+          <img src={photo.src} alt={photo.alt} loading="lazy"/>
+          <figcaption>
+            <span aria-live="polite" aria-atomic="true"><b>{String(index + 1).padStart(2,'0')} / {String(count).padStart(2,'0')}</b>{photo.caption}</span>
+            <button type="button" aria-label="Previous fixture photo" onClick={() => setIndex((index + count - 1) % count)}><ChevronLeft size={19}/></button>
+            <button type="button" aria-label="Next fixture photo" onClick={() => setIndex((index + 1) % count)}><ChevronRight size={19}/></button>
+          </figcaption>
+        </figure>
+      </div>
+      <HomeLinks items={equipmentLinks}/>
+    </div>
+  </section>;
+}
 
 export default function Home() {
- const {services}=useSiteContent();
- const cards=[...services.map(s=>({key:s.slug,to:`/services/${s.slug}`,title:s.title,summary:s.summary,image:s.image,imageAlt:s.imageAlt})),...serviceExtras.map(e=>({key:e.to,to:e.to,title:e.title,summary:e.summary,image:e.image,imageAlt:e.imageAlt}))];
- const homeGallery=[fixtureGallery[0],fixtureGallery[1],fixtureGallery[2],fixtureGallery[4],fixtureGallery[6]];
- return <>
- <section className="hero"><img className="hero-photo" src="/images/cmm-hero.webp" alt="Coordinate measuring machine probing a precision component" {...{fetchpriority:'high'}}/><Hero3D/><div className="hero-shade"/><div className="hero-grid"/><div className="container hero-content"><div className="hero-eyebrow"><span/>CMM SPECIALISTS <i/> CHENNAI, INDIA · SINCE 2014</div><h1>Precision that{' '}<br/>powers{' '}<br/><em>performance.</em></h1><h2>Complete CMM & 3D Metrology Solutions</h2><p>CMM retrofit, software upgrade, service, ISO 10360-2 calibration, AMC, relocation, subcontract inspection, training, used CMM buy & sell, modular fixtures and accessories — for Mitutoyo, Zeiss, Hexagon, Brown & Sharpe, LK, Wenzel and every other make.</p><div className="hero-actions"><Link to="/services" className="button button-primary">Explore Our Services <ArrowUpRight size={19}/></Link><Link to="/request-quote" className="button button-outline-light">Request a Quote <ArrowUpRight size={19}/></Link></div></div><div className="hero-coordinate" aria-hidden="true"><span className="coordinate-cross">+</span><span>3D COORDINATE METROLOGY<br/><strong>X · Y · Z</strong></span></div><div className="hero-bottom container"><span>SERVING ALL YOUR COORDINATE MEASURING MACHINE NEEDS</span><a href="#expertise">EXPLORE <span aria-hidden="true">↓</span></a></div></section>
- <div className="capability-strip"><div className="container"><span><span className="status-dot"/>YOUR COMPLETE CMM PARTNER</span><p>RETROFIT</p><i/><p>CALIBRATION</p><i/><p>SERVICE & AMC</p><i/><p>INSPECTION</p><ArrowUpRight size={22}/></div></div>
- <section className="section intro-section" id="expertise"><div className="container"><div className="intro-grid"><div><span className="eyebrow"><span/>ABOUT HAVISS 3D METROLOGY</span><h2>Complete solutions<br/><span className="muted-heading">for CMM users.</span></h2><Link className="text-link" to="/about">Get to know Haviss <ArrowUpRight size={18}/></Link><br/><Link className="text-link" to="/cmm-services-chennai">CMM services in Chennai <ArrowUpRight size={18}/></Link></div><div><p className="large-copy">Our approach is to create a trouble-free working atmosphere for CMM users — and to maintain and enhance the performance of your coordinate measuring machine.</p><p>Haviss 3D Metrology Solutions provides a complete solution for coordinate measuring machine users: CMM retrofits with new hardware (controller, scale system, probe head and probe), CMM software upgrades, calibration, CMM service, subcontract inspection, CMM training and supply of CMM accessories. We are committed to quality service that fully conforms to the needs and expectations of our customers.</p></div></div><div className="value-row">{[{n:'01',title:'Complete CMM lifecycle support',text:'Retrofit, software, service, calibration, AMC, relocation, inspection and training — from one team.',Icon:Layers3},{n:'02',title:'All makes, manual & DCC',text:'Mitutoyo, Zeiss, Hexagon, Brown & Sharpe, DEA, Leitz, LK, Wenzel, Coord3, Tesa, Accurate, GMT and Sheffield.',Icon:Crosshair},{n:'03',title:'Our own CMM inspection centre',text:`${inspectionCentre.range} with ${inspectionCentre.accuracy} accuracy, in Padi, Chennai.`,Icon:ScanLine}].map(v=><div className="value-item" key={v.n}><div className="value-icon"><v.Icon size={25}/><span>{v.n}</span></div><h3>{v.title}</h3><p>{v.text}</p></div>)}</div></div></section>
- <section className="section service-section"><div className="container"><div className="section-heading"><div><span className="eyebrow"><span/>SCOPE OF SERVICES</span><h2>Everything your CMM needs.<br/>Under one roof.</h2></div><div><p>Keep your CMM performing. Extend its life.<br/>Put confidence back into your measurements.</p><Link className="text-link" to="/services">Explore all services <ArrowUpRight size={18}/></Link></div></div><div className="home-services">{cards.map((s,i)=>{const Icon=serviceIcons[i]||Crosshair;return <Link className="service-card" key={s.key} to={s.to}><div className="service-card-image"><img src={s.image} alt={s.imageAlt} loading="lazy"/><span className="service-index">{String(i+1).padStart(2,'0')} /</span><span className="image-arrow"><ArrowUpRight size={20}/></span></div><div className="service-card-content"><Icon size={22}/><h3>{s.title}</h3><p>{s.summary}</p><span className="service-explore">Explore <ArrowRight size={16}/></span></div></Link>})}</div></div></section>
- <StatsStrip/>
- <BrandCarousel/>
- <section className="retrofit-section"><div className="retrofit-image"><img src="/images/cmm-probe.webp" loading="lazy" alt="Close view of a coordinate measurement probing system"/><div className="image-coordinate" aria-hidden="true">+<span>EXTEND. UPGRADE. MEASURE.</span></div></div><div className="retrofit-copy"><span className="eyebrow light"><span/>CMM RETROFIT — MANUAL & DCC</span><h2>Sturdy machines.<br/><span>State-of-the-art again.</span></h2><p className="retrofit-lead">Most CMMs built in the 1980s and 1990s are well made, sturdy machines with outdated hardware and software.</p><p>Retrofitting them with new hardware and software restores them to state-of-the-art equipment — increasing productivity, extending the life of the CMM and, in most cases, improving accuracy with new non-linear compensation.</p><div className="retrofit-checks"><span><Check size={16}/>New controller, scales & reader heads</span><span><Check size={16}/>New probe head, probe & software</span></div><Link to="/services/cmm-retrofit" className="button button-primary">Explore CMM Retrofit <ArrowUpRight size={18}/></Link></div></section>
- <section className="section"><div className="container home-split"><div className="home-split-image"><img src="/images/haviss/inspection-cmm.webp" alt="Haviss CMM inspection centre: DCC bridge CMM on a granite table in Padi, Chennai" loading="lazy"/><span className="image-label"><MapPin size={14}/>HAVISS INSPECTION CENTRE · PADI, CHENNAI</span></div><div><span className="eyebrow"><span/>CMM SUBCONTRACT INSPECTION</span><h2>First article & contract inspection on our own CMM.</h2><p className="large-copy">Parts, tooling, gauges and fixtures — measured and certified.</p><p>Our DCC coordinate measuring machine is equipped with CMM Manager software and a Renishaw probe head. Every part or fixture receives a certificate with pass/fail criteria and pass/fail analysis, and attributes are stored for future inspections.</p><dl className="spec-grid"><div><dt>Measuring range</dt><dd>{inspectionCentre.range}</dd></div><div><dt>Accuracy</dt><dd>{inspectionCentre.accuracy}</dd></div><div><dt>Software</dt><dd>{inspectionCentre.software}</dd></div><div><dt>Probing</dt><dd>{inspectionCentre.probing}</dd></div></dl><Link to="/services/cmm-inspection" className="button button-primary">Inspection services <ArrowUpRight size={18}/></Link></div></div></section>
- <section className="section home-fixtures"><div className="container"><div className="section-heading"><div><span className="eyebrow"><span/>HAVISS CMM FIXTURES</span><h2>Increase your machine’s performance<br/>with Haviss CMM fixtures.</h2></div><div><p>Set up any part regardless of size, shape or material — from a small casting to a complete automotive body-side.</p><Link className="text-link" to="/products/modular-fixtures">Explore modular fixtures <ArrowUpRight size={18}/></Link></div></div><ul className="advantage-list">{fixtureAdvantages.map(a=><li key={a}><Check size={15}/>{a}</li>)}</ul><div className="photo-gallery">{homeGallery.map((f,i)=><figure key={f.src} className={i===0?'big':''}><img src={f.src} alt={f.alt} loading="lazy"/><figcaption>{f.caption}</figcaption></figure>)}</div></div></section>
- <section className="section equipment-section"><div className="container"><div className="section-heading"><div><span className="eyebrow"><span/>MACHINES, ACCESSORIES & SPARES</span><h2>The right equipment.<br/>For your next challenge.</h2></div><Link to="/products" className="button button-outline">View Products <ArrowUpRight size={18}/></Link></div><div className="equipment-grid"><Link to="/products/used-cmm" className="equipment-feature"><div className="equipment-photo"><img src="/images/cmm-machine.webp" loading="lazy" alt="Used bridge coordinate measuring machine"/><span className="photo-tag">USED CMM — BUY & SELL</span></div><div><span className="eyebrow">BUYING OR SELLING A USED CMM?</span><h3>Used coordinate<br/>measuring machines</h3><p>Buy a checked used CMM — retrofitted, relocated and calibrated if required — or sell the machine you no longer need.</p><span className="text-link">Explore used CMMs <ArrowUpRight size={19}/></span></div></Link><div className="equipment-options">{[{n:'01',title:'Renishaw probe heads & probes',text:'PH10M, PH10T, PH10MQ, MH8, MH20i, MIH · TP2, TP20, TP200, SP25, SP600, SP80.',to:'/products/accessories',Icon:Crosshair},{n:'02',title:'CMM styli & spare parts',text:'M2–M5 styli, extensions, reference spheres, scales, encoders, controllers, drives and more.',to:'/products/accessories',Icon:Box},{n:'03',title:'Modular clamping fixtures',text:'Base plates and M8 clamping kits for repeatable set-ups.',to:'/products/modular-fixtures',Icon:Component}].map(p=><Link key={p.n} to={p.to} className="equipment-option"><p><span>{p.n}</span><p.Icon size={26}/></p><h3>{p.title}</h3><div><p>{p.text}</p><ArrowUpRight size={25}/></div></Link>)}</div></div></div></section>
- <section className="section why-section"><div className="container"><div className="section-heading"><div><span className="eyebrow"><span/>WHY HAVISS</span><h2>Expertise you<br/>can measure.</h2></div><p>Good technical support starts with understanding.<br/>Your machine. Your parts. Your priorities.</p></div><div className="why-grid">{[{Icon:Crosshair,t:'Focused on CMMs since 2014',p:'A specialist coordinate metrology company, based in Chennai.'},{Icon:Layers3,t:'End-to-end CMM support',p:'Retrofit, software, service, calibration, AMC, relocation, inspection and training.'},{Icon:Settings2,t:'More from existing equipment',p:'Retrofit and upgrade a sound machine before you consider replacing it.'},{Icon:ShieldCheck,t:'Traceable ISO 10360-2 calibration',p:'Comprehensive certificates with readings and positioning plots.'},{Icon:GraduationCap,t:'Knowledge alongside capability',p:'Training that helps your operators measure with confidence.'},{Icon:Component,t:'Our own fixturing system',p:'Haviss modular fixtures for faster, repeatable CMM set-ups.'}].map(v=><div className="why-item" key={v.t}><v.Icon size={25} strokeWidth={1.5}/><h3>{v.t}</h3><p>{v.p}</p></div>)}</div></div></section>
- <section className="section industry-section"><div className="container"><div className="section-heading"><div><span className="eyebrow light"><span/>PRECISION ACROSS APPLICATIONS</span><h2>Where every<br/>dimension matters.</h2></div><div><p>From machined components to complete body-in-white structures,<br/>dimensional metrology supports your field.</p><Link className="text-link light-link" to="/industries">Explore industry applications <ArrowUpRight size={18}/></Link></div></div><div className="industry-grid">{industries.map((industry,i)=>{const Icon=industryIcons[i]||Cog;return <Link key={industry.name} to={`/industries#${industry.slug}`}><span className="industry-top"><Icon size={36} strokeWidth={1.2}/><ArrowUpRight size={20}/></span><span className="industry-number">0{i+1}</span><h3>{industry.name}</h3><p>{industry.description}</p></Link>})}</div></div></section>
- <section className="section training-home"><div className="container training-split"><div className="training-image"><img src="/images/haviss/training-joystick.webp" alt="CMM operator using the joystick to probe a machined block during training" loading="lazy"/><span className="image-label"><GraduationCap size={20}/>HANDS-ON CMM TRAINING</span></div><div><span className="eyebrow"><span/>CMM TRAINING</span><h2>Develop the skills<br/>behind precision.</h2><p className="large-copy">Capable machines. Confident people.</p><p>Machined parts are becoming more complex, with more features and tighter tolerances. Haviss provides complete training for CMM users — from CMM fundamentals and probe calibration to alignment, CAD programming, report generation and maintenance.</p><div className="topic-tags"><span>Probe calibration</span><span>Alignment techniques</span><span>CAD teach programming</span><span>Report generation</span></div><Link to="/training" className="button button-primary">Explore CMM Training <ArrowUpRight size={18}/></Link></div></div></section>
- <section className="section process-section"><div className="container"><div className="section-heading"><div><span className="eyebrow"><span/>A CLEAR WAY FORWARD</span><h2>From requirement to solution.</h2></div><p>It starts with a conversation.<br/>Here is how we approach your requirement.</p></div><div className="process-grid">{[{n:'01',t:'Tell us your requirement',p:'Share your machine make and model, the part or the problem.'},{n:'02',t:'Inspection & assessment',p:'We review the machine, its condition and your inspection goals.'},{n:'03',t:'Clear proposal',p:'A defined scope — parts, software, calibration and training.'},{n:'04',t:'Delivery & support',p:'Installation, calibration, training and ongoing service.'}].map(s=><div key={s.n}><div className="step-number"><span>{s.n}</span><ArrowRight size={20}/></div><h3>{s.t}</h3><p>{s.p}</p></div>)}</div></div></section>
- <FinalCTA/>
- </>;
+  const { services } = useSiteContent();
+  return <>
+    <section className="hero">
+      <img className="hero-photo" src="/images/cmm-hero.webp" alt="Coordinate measuring machine probing a precision component" {...{fetchpriority:'high'}}/>
+      <Hero3D/>
+      <div className="hero-shade"/><div className="hero-grid"/>
+      <div className="container hero-content">
+        <div className="hero-eyebrow"><span/>CMM SPECIALISTS <i/> CHENNAI, INDIA</div>
+        <h1>Precision that<br/> powers<br/> <em>performance.</em></h1>
+        <p>On-site CMM repair, calibration and retrofits across India. Get your parts inspected at our centre in Padi, Chennai.</p>
+        <div className="hero-actions">
+          <Link to="/services" className="button button-primary">Our services <ArrowUpRight size={18}/></Link>
+          <Link to="/request-quote" className="button button-outline-light">Request a Quote <ArrowUpRight size={18}/></Link>
+        </div>
+      </div>
+      <div className="hero-bottom container">
+        <span>3D METROLOGY SOLUTIONS &nbsp; / &nbsp; EST. 2014</span>
+        <a href="#expertise">EXPLORE <ArrowDown size={16}/></a>
+      </div>
+    </section>
+    <StatsStrip/>
+    <section className="section service-section" id="expertise">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow"><span/>CMM SERVICES</span>
+            <h2>Keep your CMM performing.</h2>
+          </div>
+          <Link className="text-link" to="/services">All services <ArrowUpRight size={18}/></Link>
+        </div>
+        <div className="home-services">{featured.map(slug => {
+          const item = services.find(s => s.slug === slug);
+          if (!item) return null;
+          return <Link className="service-card" key={slug} to={`/services/${slug}`}>
+            <div className="service-card-image"><img src={item.image} alt={item.imageAlt} loading="lazy"/></div>
+            <div className="service-card-content">
+              <h3>{item.title}<ArrowUpRight size={21}/></h3>
+              <p>{item.summary}</p>
+            </div>
+          </Link>;
+        })}</div>
+        <HomeLinks items={serviceLinks}/>
+      </div>
+    </section>
+    <section className="section home-centre" id="inspection-centre">
+      <div className="container home-split">
+        <div className="home-split-image">
+          <img src="/images/haviss/inspection-cmm.webp" alt="DCC bridge CMM in the Haviss inspection centre in Padi" loading="lazy"/>
+          <span className="image-label"><MapPin size={15}/>PADI, CHENNAI</span>
+        </div>
+        <div>
+          <span className="eyebrow"><span/>HAVISS INSPECTION CENTRE</span>
+          <h2>Need a part inspected?</h2>
+          <p>Send us your components, tooling, gauges or fixtures for first article and contract inspection. Receive a report with measured values and pass/fail results.</p>
+          <dl className="spec-grid">
+            <div><dt>Measuring range</dt><dd>{inspectionCentre.range}</dd></div>
+            <div><dt>Accuracy</dt><dd>{inspectionCentre.accuracy}</dd></div>
+            <div><dt>Software</dt><dd>{inspectionCentre.software}</dd></div>
+            <div><dt>Probing</dt><dd>{inspectionCentre.probing}</dd></div>
+          </dl>
+          <Link to="/services/cmm-inspection" className="button button-outline">Inspection services <ArrowUpRight size={18}/></Link>
+        </div>
+      </div>
+    </section>
+    <BrandCarousel/>
+    <Fixtures/>
+    <section className="section training-home">
+      <div className="container training-split">
+        <div className="training-image">
+          <img src="/images/haviss/training-joystick.webp" alt="CMM operator using the joystick to probe a machined block" loading="lazy"/>
+        </div>
+        <div>
+          <span className="eyebrow"><span/>HANDS-ON CMM TRAINING</span>
+          <h2>From probe setup to inspection report.</h2>
+          <p>Practise alignment, programming and reporting on your own CMM or at our Chennai centre. We train individual operators and quality teams.</p>
+          <Link to="/training" className="text-link">Explore CMM training <ArrowUpRight size={18}/></Link>
+        </div>
+      </div>
+    </section>
+    <FinalCTA/>
+  </>;
 }

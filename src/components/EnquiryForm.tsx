@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, Loader2, Mail, Paperclip } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ChevronDown, Loader2, Mail, Paperclip } from 'lucide-react';
 import { backendConfigured, services, submitEnquiry, turnstileSiteKey } from '../lib/supabase';
 import { useSiteContent } from '../lib/content-context';
+import { scrollToElement } from '../lib/experience';
 import './enquiry.css';
 import './email-draft.css';
 
@@ -18,12 +19,19 @@ export default function EnquiryForm({ service = '', product = '', compact = fals
   const [success, setSuccess] = useState('');
   const [draft, setDraft] = useState<{ body: string; href: string } | null>(null);
   const [fileName, setFileName] = useState('Attach a drawing or machine detail');
+  const formTitle = useId();
+  const draftPanel = useRef<HTMLDivElement>(null);
   const token = useRef('');
   const captcha = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const requestId = useRef(crypto.randomUUID());
   const started = useRef(Date.now());
   useEffect(() => setSelectedService(service), [service]);
+  useEffect(() => {
+    if (!draft || !draftPanel.current) return;
+    draftPanel.current.focus({ preventScroll: true });
+    scrollToElement(draftPanel.current);
+  }, [draft]);
   useEffect(() => {
     if (!online || !turnstileSiteKey || !captcha.current) return;
     let cancelled = false;
@@ -65,30 +73,48 @@ export default function EnquiryForm({ service = '', product = '', compact = fals
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to send your enquiry. Please contact our team.'); }
     finally { setBusy(false); token.current = ''; if (widget.current) window.turnstile?.reset(widget.current); }
   }
-  return <form className={`enquiry-form ${compact ? 'enquiry-compact' : ''}`} onSubmit={submit} onChange={() => { if (draft) setDraft(null); }}>
-    <div className="enquiry-form-heading"><span className="eyebrow">TELL US WHAT YOU NEED</span><h2>Let’s get the details right.</h2><p>Share your machine, component or training requirement. We’ll help you identify the next step.</p></div>
-    {!online && <div className="form-notice"><strong>Send your enquiry by email.</strong> Fill in the details below, then prepare an email draft. Your email app must be set up, and you must press Send in that app. You can also contact us at <a href={`mailto:${company.email}`}>{company.email}</a> or <a href={company.phoneHref}>{company.phone}</a>.</div>}
+  return <form className={`enquiry-form ${compact ? 'enquiry-compact' : ''}`} aria-labelledby={formTitle} onSubmit={submit} onChange={() => { if (draft) setDraft(null); }}>
+    <div className="enquiry-form-heading">
+      <h2 id={formTitle}>Enquiry details</h2>
+      <span className="form-required"><span aria-hidden="true">*</span> Required</span>
+    </div>
+    {!online && <div className="form-notice">
+      <Mail size={18} aria-hidden="true"/>
+      <span>This form prepares a draft. Open it in your email app and press <strong>Send</strong>.</span>
+    </div>}
     {product && <div className="selected-product">Product enquiry: <strong>{product}</strong></div>}
     <input name="product" type="hidden" value={product} />
     <div className="form-grid">
-      <label className="field">Full name <span>*</span><input name="full_name" autoComplete="name" required minLength={2} maxLength={100} placeholder="Your name" /></label>
-      <label className="field">Company name <span>*</span><input name="company_name" autoComplete="organization" required minLength={2} maxLength={150} placeholder="Company / institution" /></label>
-      <label className="field">Business email <span>*</span><input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@company.com" /></label>
-      <label className="field">Phone number <span>*</span><input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="+91" /></label>
-      <label className="field">City / location <span>*</span><input name="city" autoComplete="address-level2" required minLength={2} maxLength={100} placeholder="Your city" /></label>
-      <label className="field">Service required <span>*</span><select name="service" required value={selectedService} onChange={event => setSelectedService(event.target.value)}><option value="">Select a service</option>{services.map(item => <option key={item}>{item}</option>)}</select></label>
-      <label className="field">Machine manufacturer <small>Optional</small><input name="manufacturer" maxLength={100} placeholder="e.g. machine make" /></label>
-      <label className="field">Machine model <small>Optional</small><input name="model" maxLength={100} placeholder="Model, if known" /></label>
-      <label className="field field-full">Requirement description <span>*</span><textarea name="requirement" required minLength={20} maxLength={5000} rows={5} placeholder="Tell us about your equipment, inspection challenge or training needs (at least 20 characters)." /></label>
+      <label className="field">Full name <span aria-hidden="true">*</span><input name="full_name" autoComplete="name" required minLength={2} maxLength={100} placeholder="Your name" /></label>
+      <label className="field">Company name <span aria-hidden="true">*</span><input name="company_name" autoComplete="organization" required minLength={2} maxLength={150} placeholder="Company / institution" /></label>
+      <label className="field">Business email <span aria-hidden="true">*</span><input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@company.com" /></label>
+      <label className="field">Phone number <span aria-hidden="true">*</span><input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="+91" /></label>
+      <label className="field">City / location <span aria-hidden="true">*</span><input name="city" autoComplete="address-level2" required minLength={2} maxLength={100} placeholder="Your city" /></label>
+      <label className="field">Service required <span aria-hidden="true">*</span><select name="service" required value={selectedService} onChange={event => setSelectedService(event.target.value)}><option value="">Select a service</option>{services.map(item => <option key={item}>{item}</option>)}</select></label>
+      <details className="machine-details field-full">
+        <summary>Machine details <small>Optional</small><ChevronDown size={18} aria-hidden="true"/></summary>
+        <div className="form-grid">
+          <label className="field">Machine manufacturer<input name="manufacturer" maxLength={100} placeholder="Machine make" /></label>
+          <label className="field">Machine model<input name="model" maxLength={100} placeholder="Model, if known" /></label>
+        </div>
+      </details>
+      <label className="field field-full">Requirement description <span aria-hidden="true">*</span> <small>At least 20 characters</small><textarea name="requirement" required minLength={20} maxLength={5000} rows={5} placeholder="Tell us about your equipment, inspection challenge or training needs." /></label>
     </div>
     <div className="form-honey" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     {online ? <label className="attachment-field"><Paperclip size={20} /><span>{fileName}<small>Optional · PDF, JPG or PNG · Maximum 5 MB</small></span><input name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={event => setFileName(event.target.files?.[0]?.name || 'Attach a drawing or machine detail')} /></label> : <p className="form-footnote"><Paperclip size={16} /> To include a drawing or machine detail, attach it in your email app after opening the draft.</p>}
-    <label className="consent-field"><input type="checkbox" name="consent" required value="true" /><span>I agree to Haviss using these details to respond to my enquiry, as described in the <Link to="/privacy">Privacy Policy</Link>. <span aria-hidden="true">*</span></span></label>
+    <label className="consent-field"><input type="checkbox" name="consent" required value="true" /><span>I agree to Haviss using these details to respond to my enquiry, as described in the <Link to="/privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy Policy (opens in a new tab)">Privacy Policy</Link>. <span aria-hidden="true">*</span></span></label>
     {online && <div ref={captcha} className="captcha-container" />}
     {error && <div role="alert" className="form-status form-error">{error}</div>}
     {success && <div role="status" className="form-status form-success"><CheckCircle2 size={20} />{success}</div>}
     <button type="submit" className="button button-primary" disabled={busy}>{busy ? <><Loader2 className="spin" size={18} />Sending enquiry…</> : <>{online ? 'Send Your Enquiry' : 'Prepare Email Enquiry'} <ArrowUpRight size={19} /></>}</button>
-    {draft && <div className="email-draft" role="status"><h3>Your email draft is ready</h3><p>Open it in your email app, attach any files, then press Send. The enquiry has not been sent or saved by this website.</p><a className="button button-primary" href={draft.href}><Mail size={18}/>Open Email App <ArrowUpRight size={18}/></a><label className="field">If no email app opens, copy this text and email it to {company.email}<textarea readOnly rows={8} value={draft.body} onFocus={event=>event.currentTarget.select()}/></label></div>}
+    {draft && <div className="email-draft" ref={draftPanel} tabIndex={-1} role="region" aria-labelledby={`${formTitle}-draft`}>
+      <h3 id={`${formTitle}-draft`}>Your email draft is ready</h3>
+      <p>The enquiry has not been sent or saved by this website. Open the draft, attach any files and press <strong>Send</strong> in your email app.</p>
+      <a className="button button-primary" href={draft.href}><Mail size={18}/>Open Email App <ArrowUpRight size={18}/></a>
+      <label className="field">If no email app opens, copy this text and email it to {company.email}
+        <textarea readOnly rows={8} value={draft.body} onFocus={event=>event.currentTarget.select()}/>
+      </label>
+    </div>}
     <p className="form-footnote">Please share only information needed to assess your requirement. Avoid including confidential drawings without prior agreement.</p>
   </form>;
 }
