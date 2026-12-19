@@ -11,9 +11,9 @@ test('staff and unknown pages are excluded from indexing and sitemap',()=>{
  assert.equal(publicRoutes.includes('/admin'),false);
  assert.equal(getSeo('/nonexistent').noindex,true);
 });
-test('organization schema uses the Haviss contact email, not the old address',()=>{
+test('organization schema uses the Haviss contact email',()=>{
  const organization=getSeo('/').jsonLd['@graph'].find(item=>Array.isArray(item['@type'])&&item['@type'].includes('Organization'));
- assert.equal(organization.email,'haviss14@gmail.com');
+ assert.equal(organization.email,'sathish@haviss3d.com');
  assert.doesNotMatch(getSeo('/contact').description,/sathish@haviss\.com/i);
 });
 test('default and configured canonical origins follow the deployed site',()=>{

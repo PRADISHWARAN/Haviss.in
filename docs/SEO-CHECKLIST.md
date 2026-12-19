@@ -33,7 +33,7 @@ The site currently tells Google its address is the temporary `chatgpt.site` URL.
 2. Primary category: something like *Calibration service* or *Industrial equipment supplier*; add secondary categories such as *Machine repair service*, *Machine shop*, *Training centre* (pick the closest Google offers).
 3. Use exactly the same name, address and phone as the website (NAP consistency):
    - #1A, 1st Floor, IJ Puram, Manali New Town, Ponneri High Road, Chennai 600103
-   - +91 99624 74959 · haviss14@gmail.com · website https://haviss.in
+   - +91 99624 74959 · sathish@haviss3d.com · website https://haviss.in
    - Consider a second profile for the Padi works / inspection centre only if customers actually visit it and it has signage.
 4. Add services (CMM retrofit, CMM calibration, CMM service, CMM AMC, CMM software upgrade, CMM relocation, CMM inspection, CMM training, used CMM, CMM fixtures), business hours, service areas (Chennai, Ambattur, Sriperumbudur, Oragadam, …) and a description using the same words.
 5. Upload real photos: the fixture photos, the inspection-centre CMM, the logo, team at work. Add new photos every month.

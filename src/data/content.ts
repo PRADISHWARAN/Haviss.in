@@ -6,7 +6,7 @@ export const company = {
   leader: 'H. Sathish Kumar',
   phone: '+91 99624 74959',
   phoneHref: 'tel:+919962474959',
-  email: import.meta.env.VITE_CONTACT_EMAIL || 'haviss14@gmail.com',
+  email: import.meta.env.VITE_CONTACT_EMAIL || 'sathish@haviss3d.com',
   location: 'Chennai, Tamil Nadu, India',
   registeredOffice: '#1A, 1st Floor, IJ Puram, Manali New Town, Ponneri High Road, Chennai, Tamil Nadu 600103, India.',
   works: 'No. 144, Kamarajar Street, TMP Nagar, Padi, Chennai, Tamil Nadu 600050, India.',
